@@ -1,14 +1,14 @@
 # Core
-numpy
-opencv-python-headless
-scikit-learn
+numpy==2.4.6
+opencv-python-headless==5.0.0.93
+scipy==1.17.1
+scikit-learn>=1.9,<2
 
 # Database and API
-psycopg[binary]
-pgvector
-fastapi
-uvicorn[standard]
-python-dotenv
+psycopg[binary,pool]>=3.2,<4
+# pgvector is a PostgreSQL extension supplied by Docker, not a Python dependency.
+fastapi>=0.115,<1
+uvicorn[standard]>=0.30,<1
+python-dotenv>=1.2,<2
 
-# Development
-pytest
+# Tests use the Python standard library: python -m unittest discover -s tests -v

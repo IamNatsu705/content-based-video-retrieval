@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CBVR · Xem kết quả bằng mắt</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-mark">◎</span><div><strong>CBVR Lab</strong><small>VISUAL EVALUATION</small></div></div>
+      <div class="side-title"><h1>Chọn truy vấn</h1><span id="query-count"></span></div>
+      <label class="field-label" for="search">Tìm theo tên file / mã người</label>
+      <input id="search" type="search" placeholder="Ví dụ: person14, d2…" autocomplete="off">
+      <div class="filter-row">
+        <select id="action-filter" aria-label="Lọc loại vận động"><option value="">Mọi vận động</option></select>
+        <select id="person-filter" aria-label="Lọc người"><option value="">Mọi người</option></select>
+      </div>
+      <label class="check-row"><input id="served-only" type="checkbox" checked> Chỉ clip có Top-5</label>
+      <button id="random-query" class="random-button" type="button">↝ Chọn ngẫu nhiên trong danh sách lọc</button>
+      <div id="query-list" class="query-list" role="listbox" aria-label="Danh sách video truy vấn"></div>
+      <div class="sidebar-foot">Dữ liệu KTH · 599 truy vấn · 25 người · 6 vận động<br>Log: <code>weighted-similarity</code></div>
+    </aside>
+    <main class="main">
+      <header class="topbar"><div><div class="eyebrow">THỬ NGHIỆM TRỰC QUAN</div><h2>So sánh video tương đồng</h2><p>Xem video truy vấn và Top-5, rồi kiểm tra từng điểm A–F.</p></div><div class="top-actions"><span id="review-count" class="review-count">0 cặp đã đánh giá</span><button id="export-reviews" class="outline-button" type="button">Xuất nhận xét</button><button id="reveal-labels" class="outline-button" type="button" aria-pressed="false">Hiện nhãn thật</button></div></header>
+      <section class="scenario-section" aria-label="Cách tính điểm"><div class="section-kicker">CẤU HÌNH XẾP HẠNG <span>4 cách tính · cùng tập ứng viên</span></div><div id="scenario-tabs" class="scenario-tabs"></div><p id="scenario-note" class="scenario-note"></p></section>
+      <div id="status" class="status" role="status">Đang tải dữ liệu đánh giá…</div>
+      <section id="workspace" class="workspace" hidden>
+        <div class="workspace-head"><div><div class="section-kicker">TRUY VẤN ĐƯỢC CHỌN</div><h3 id="query-name"></h3><div id="query-meta" class="meta-line"></div></div><div id="query-position" class="position"></div></div>
+        <div class="comparison">
+          <div class="query-panel"><div class="panel-heading"><span class="rank-badge query-badge">Q</span><strong>Video truy vấn</strong></div><video id="query-video" controls loop muted playsinline preload="metadata"></video><div id="query-quality" class="quality"></div><p class="footnote">Các video kết quả thuộc người khác với video truy vấn theo cách chia tập trong log.</p></div>
+          <div class="results-panel"><div class="results-head"><div><div class="section-kicker">KẾT QUẢ XẾP HẠNG</div><h3>5 video gần nhất</h3></div><span id="score-direction" class="direction"></span></div><div id="results" class="results-grid"></div></div>
+        </div>
+      </section>
+      <footer class="footer">Nhận xét bằng mắt được lưu trong trình duyệt trên máy này và có thể xuất JSON. Điểm similarity trong ba cấu hình chuẩn hóa nằm trên thang 0–1 nhưng không phải xác suất hay “% giống nhau”. Video chuyển sang WebM cục bộ khi mở lần đầu.</footer>
+    </main>
+  </div>
+</body>
+</html>

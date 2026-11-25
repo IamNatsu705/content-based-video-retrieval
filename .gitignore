@@ -18,7 +18,17 @@ ENV/
 .tox/
 .nox/
 .coverage
+.coverage.*
+coverage.xml
 htmlcov/
+
+# Rebuildable local search databases
+database/*.sqlite3
+database/*.sqlite3-*
+*.dump
+*.backup
+/database/backups/
+/database/pgdata/
 
 # Build and packaging output
 build/
@@ -43,7 +53,26 @@ outputs/**
 !outputs/evaluation/.gitkeep
 
 # Source report contains student names and student IDs
-docs/00-source-documents/bao-csdldpt.pdf
+/docs/00-source-documents/*.pdf
+/docs/00-source-documents/other-references/*
+!/docs/00-source-documents/other-references/.gitkeep
+
+# Local scratch work, external source archives and editor state
+/tmp/
+/.codex/
+/.agents/
+/.idea/
+/.vscode/
+*.zip
+*.7z
+*.rar
+*.mp4
+*.avi
+*.webm
+*.pem
+*.key
+*.p12
+*.pfx
 
 # Logs and operating-system files
 *.log

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Motion Atlas · Tìm kiếm video</title><link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="topbar"><a href="/" class="brand"><span class="brand-icon">M</span> Motion Atlas <small>CBVR LAB</small></a><span id="health" class="badge">Đang kết nối kho…</span></header>
+  <main>
+    <div class="intro"><div><p class="eyebrow">TÌM KIẾM BẰNG NỘI DUNG HÌNH ẢNH</p><h1>Từ chuyển động đến<br>video tương đồng.</h1><p>Khám phá Top‑5 và theo dõi từng bước hệ thống đi đến kết quả.</p></div><div class="intro-note"><strong>06</strong><span>nhóm đặc trưng<br>324 giá trị nội dung</span></div></div>
+    <div class="workspace">
+      <aside class="query-panel">
+        <p class="eyebrow">01 / VIDEO TRUY VẤN</p>
+        <h2>Bắt đầu từ một video</h2>
+        <fieldset class="source"><legend class="sr-only">Nguồn video</legend><label><input type="radio" name="source" value="catalog" checked> Trong kho</label><label><input type="radio" name="source" value="upload"> Tải lên</label></fieldset>
+        <div id="catalog-fields"><label for="filter">Tìm trong danh sách</label><input id="filter" type="search" placeholder="Ví dụ: boxing, person01…"><label for="catalog">Video trong kho</label><select id="catalog"><option>Đang tải…</option></select></div>
+        <div id="upload-fields" hidden><label for="file">Chọn tệp MP4</label><input id="file" type="file" accept="video/mp4"><p class="hint">Tối đa 128 MiB · nguồn 25 FPS. Độ dài được phép thay đổi; clip quá ngắn có thể thiếu dữ liệu.</p></div>
+        <video id="query-preview" controls preload="metadata" aria-label="Video truy vấn"></video>
+        <p id="query-name" class="hint"></p>
+        <button id="search" class="primary" disabled>Tìm 5 video tương đồng <span>→</span></button>
+        <p id="status" role="status" aria-live="polite">Đang tải dữ liệu…</p>
+        <details><summary>Hệ thống tìm bằng gì?</summary><p>Chỉ dùng pixel và chuyển động của video. Tên file giúp bạn chọn video; tên hành động và mã người không tham gia chấm điểm.</p><p>Điểm tương đồng không phải xác suất. Video lạ vẫn có láng giềng gần nhất trong kho; cần xem video để đánh giá phù hợp.</p></details>
+      </aside>
+      <section class="analysis-panel">
+        <nav class="tabs" aria-label="Các phần phân tích"><button data-tab="results-panel" class="active">Kết quả</button><button data-tab="steps-panel">Các bước trung gian</button><button data-tab="features-panel">Đặc trưng & điểm số</button><button data-tab="design-panel">Vì sao chọn?</button></nav>
+        <section id="results-panel" class="tab-panel">
+          <div class="panel-heading"><div><p class="eyebrow">02 / KẾT QUẢ XẾP HẠNG</p><h2>Những chuyển động gần nhất</h2></div><button id="export" class="secondary" disabled>Tải báo cáo JSON</button></div>
+          <div id="metrics" class="metrics"></div><p id="result-note" class="hint">Chọn video bên trái để xem kết quả và cách tính.</p><div id="results" class="results"><div class="empty"><span>↗</span><h3>Một video, năm góc nhìn gần nhất</h3><p>Kết quả sẽ hiển thị video, điểm số và mức dữ liệu được dùng để so sánh.</p></div></div>
+        </section>
+        <section id="steps-panel" class="tab-panel" hidden>
+          <div class="panel-heading"><div><p class="eyebrow">03 / QUAN SÁT QUÁ TRÌNH</p><h2>Từng bước đều có bằng chứng</h2></div><button id="load-steps" class="secondary" disabled>Xem ảnh trung gian</button></div>
+          <ol class="pipeline"><li>Giải mã<small>Ảnh xám theo thời gian</small></li><li>Tách vùng người<small>Mặt nạ & hộp bao</small></li><li>Đo chuyển động<small>Flow & sai khác ảnh</small></li><li>Trích A–F<small>Vector & cờ hợp lệ</small></li><li>Chuẩn hóa<small>Profile từ kho</small></li><li>Xếp hạng<small>Điểm theo từng nhóm</small></li></ol>
+          <p id="steps-status" role="status" class="hint">Tìm kiếm trước để xem ảnh của video truy vấn.</p>
+          <div id="visual-controls" hidden><label for="frame-select">Vị trí trong video</label><select id="frame-select"></select></div>
+          <div id="visuals" class="visual-grid"></div><div id="temporal"></div>
+          <details><summary>Tại sao cần các bước này?</summary><p>Ảnh xám giữ thông tin cần thiết của KTH. Mặt nạ và hộp giúp đo chuyển động theo vị trí trên người. Flow tương đối loại bớt dịch chuyển toàn thân; sai khác ảnh bổ sung cử động ở ngoài mặt nạ. Chuẩn hóa tránh đơn vị lớn chi phối khoảng cách. Cờ hợp lệ phân biệt “không đo được” với “thực sự bằng 0”.</p></details>
+        </section>
+        <section id="features-panel" class="tab-panel" hidden>
+          <p class="eyebrow">04 / GIẢI THÍCH KẾT QUẢ</p><h2>Từ phép đo đến điểm tương đồng</h2><p class="hint">Mở từng nhóm để xem đủ 324 giá trị, cờ hợp lệ và giá trị sau chuẩn hóa.</p><div id="features"></div>
+          <h3>Vì sao video này được xếp hạng?</h3><label for="compare">Chọn kết quả để phân tích</label><select id="compare"></select><div id="score-detail"></div>
+        </section>
+        <section id="design-panel" class="tab-panel" hidden>
+          <p class="eyebrow">05 / LỰA CHỌN CÓ CĂN CỨ</p><h2>Đủ đơn giản để giải thích.</h2>
+          <article class="reason"><h3>PostgreSQL cho hiện tại và mở rộng</h3><p>Kho dùng PostgreSQL để quản lý quan hệ, ràng buộc và giao dịch, đồng thời chuẩn bị cho nhiều người dùng và nhiều tiến trình. Mỗi video có sáu nhóm đặc trưng; vector float64, mask boolean và chất lượng JSONB được lưu riêng. Video gốc nằm trong kho file.</p><p>Mỗi lần nhập tạo một phiên bản kho mới. Chỉ chuyển sang dùng sau khi ghi thành công; lỗi sẽ rollback và bản cũ vẫn còn. NumPy đảm nhiệm tính điểm hiện tại; PostgreSQL là nguồn lưu bền vững duy nhất, không có CSDL nhúng dự phòng.</p><p>pgvector đã có sáu HNSW A–F để lấy ứng viên khi kho lớn. Vector/mask gốc luôn chấm lại điểm cuối; lỗi chỉ mục sẽ quay về exact.</p></article>
+          <article class="reason"><h3>Chọn exact hay HNSW bằng số đo</h3><p>Nạp kho và chuẩn hóa một lần. Exact so sánh cả kho bằng NumPy theo lô; HNSW hợp ứng viên từ sáu nhóm rồi dùng cùng công thức mask-aware để chấm lại.</p><p>Với 599 video, M=50 giữ nguyên 100% Top-5 nhưng p95 HNSW khoảng 25,54 ms, chậm hơn exact 5,93 ms, nên hệ thống giữ exact. Khi kho tăng, bộ hiệu chỉnh chỉ bật HNSW nếu Top-5 vẫn giống 100% và p95 giảm ít nhất 10%.</p></article>
+          <article class="reason"><h3>Điểm số có thể kiểm tra</h3><p>Khoảng cách từng nhóm được chia cho thang đo của kho, đổi thành điểm 2^(−d/m), rồi kết hợp trọng số. Ứng viên cần đủ dữ liệu chung 70%, ít nhất hai nhóm và một nhóm chuyển động. Nếu không đủ bằng chứng, hệ thống báo thiếu thay vì bịa đủ năm kết quả.</p></article>
+          <p class="hint">Nguồn: <a href="https://www.postgresql.org/docs/16/transaction-iso.html" target="_blank" rel="noreferrer">PostgreSQL: giao dịch và snapshot</a> · <a href="https://github.com/pgvector/pgvector#querying" target="_blank" rel="noreferrer">pgvector: exact và approximate search</a>. Thiết kế trong docs/04-database/postgres-runtime.md.</p>
+        </section>
+      </section>
+    </div>
+    <footer>Motion Atlas / KTH Human Actions <span>Pixel → đặc trưng → khoảng cách → Top‑5</span></footer>
+  </main><script src="/app.js"></script>
+</body></html>

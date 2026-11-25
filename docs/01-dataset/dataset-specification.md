@@ -24,7 +24,7 @@ từng video.
 
 ## Xuất xứ và đơn vị dữ liệu
 
-Theo Chương 2 của [báo cáo PDF](../00-source-documents/bao-cao-csdldpt.pdf),
+Theo Chương 2 của báo cáo PDF riêng tư (xem [tài liệu nguồn](../00-source-documents/README.md)),
 tập này được sưu tầm từ
 [KTH Human Actions](https://www.csc.kth.se/cvap/actions/), dùng cho mục đích
 phi thương mại và cần ghi nhận công trình của Schuldt, Laptev và Caputo khi

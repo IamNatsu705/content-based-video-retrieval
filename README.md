@@ -1,131 +1,154 @@
 # Content-Based Video Retrieval (CBVR)
 
-Dự án môn Cơ sở dữ liệu đa phương tiện: quản lý bộ video KTH Human Actions,
-trích xuất biểu diễn nội dung và tìm 5 video gần nhất với một video truy vấn.
+Hệ thống môn Cơ sở dữ liệu đa phương tiện: tìm tối đa **5 video gần nhất theo nội dung**
+từ một video truy vấn. Dự án dùng KTH Human Actions, sáu vector A–F, PostgreSQL 16 +
+pgvector, FastAPI và giao diện giải thích bằng ảnh/bước trung gian.
 
-> **Trạng thái hiện tại:** cấu trúc dự án và đặc tả đã có; API mới cung cấp
-> endpoint kiểm tra sức khỏe. Trích xuất đặc trưng, xây chỉ mục, tìm kiếm và
-> đánh giá vẫn đang là khung, chưa chạy được end-to-end.
+[Tài liệu theo vai trò](docs/README.md) · [Hướng dẫn đóng góp](CONTRIBUTING.md) ·
+[Đề bài](docs/00-source-documents/assignment.md) · [Demo chi tiết](docs/07-demo/demo-guide.md)
 
-## Tài liệu chuẩn
+## Hệ thống hiện có
 
-- [Đề bài](docs/00-source-documents/assignment.md)
-- Báo cáo CSDLDPT (PDF) là nguồn chuẩn cho phần dữ liệu và đặc trưng; bản gốc
-  có thông tin cá nhân nên được giữ cục bộ và không đưa lên GitHub.
-- [Đặc tả dataset](docs/01-dataset/dataset-specification.md)
-- [Đặc tả đặc trưng](docs/02-features/feature-specification.md)
-- [Kế hoạch trích xuất](docs/03-feature-extraction/implementation.md)
-- [Thiết kế CSDL](docs/04-database/database-design.md)
-- [Thiết kế tìm kiếm](docs/05-similarity-search/search-design.md)
-- [Đánh giá](docs/06-evaluation/evaluation.md) · [Hướng dẫn demo](docs/07-demo/demo-guide.md)
+- Sáu vector độc lập: A16, B120, C24, D84, E48, F32; tổng 324 chiều.
+  Giá trị chỉ lấy từ hình ảnh theo thời gian; nhãn, tên file và person ID không tham gia chấm điểm.
+- PostgreSQL lưu snapshot, vector gốc float64, validity mask, chất lượng và profile chuẩn hóa.
+  Video/ảnh/log nằm trên filesystem; **không dùng SQLite**.
+- Exact scan NumPy trên snapshot RAM là mặc định. Sáu chỉ mục HNSW hỗ trợ lấy ứng viên
+  rồi chấm lại bằng cùng công thức; chỉ bật ở API sau khi đo độ đúng và tốc độ.
+- Query từ catalog hoặc upload MP4 mới; giao diện hiển thị Top-5, quality gate,
+  khoảng cách/điểm A–F và ảnh xám, mask, vùng người, chuyển động.
+- Snapshot đánh giá 25/11/2026: 599 video, P@5 thăm dò 80,10%, 558/599 query đủ Top-5.
+  Đây không phải độ chính xác trên một tập kiểm thử cuối chưa từng dùng.
+  [Phạm vi và số đo](docs/06-evaluation/evaluation.md).
 
-Các triển khai tiếp theo phải theo PDF, gồm vector 324 chiều ghép theo thứ tự
-`A(16) + B(120) + C(24) + D(84) + E(48) + F(32)`. Thiết kế chưa được kiểm
-chứng thực nghiệm nhưng vẫn là hợp đồng triển khai hiện hành; không tự đổi số
-chiều, phép đo, thứ tự ghép hoặc thay bằng một biểu diễn khác.
+## Chạy từ bản clone mới
 
-## Điều kiện về nguồn đặc trưng
+Thực hiện lệnh từ **thư mục gốc repository**. Môi trường tham chiếu: Python 3.11,
+Docker Desktop/Compose v2. Node.js chỉ cần nếu kiểm tra cú pháp JavaScript.
+Không cần cài frontend bằng npm.
 
-Vector và mọi giá trị nội dung dùng để so sánh chỉ được tính từ frame và diễn
-biến hình ảnh của chính video, theo công thức trong báo cáo. Không dùng
-metadata, nhãn, tên file, tên thư mục, đường dẫn, ID hay thông tin ngoài video
-để tạo, suy diễn, điền hoặc điều chỉnh vector và điểm xếp hạng. Metadata chỉ
-dùng riêng cho định danh bản ghi, quản trị, hiển thị và đánh giá. Thông tin
-kỹ thuật trong container chỉ phục vụ giải mã; không trở thành đặc trưng.
+### 1. Python và cấu hình
 
-## Dataset
-
-599 video MP4 được đặt trong `data/raw/`, chia theo thư mục hành động:
-
-| Thư mục | Số video |
-| --- | ---: |
-| `boxing` | 100 |
-| `handclapping` | 99 |
-| `handwaving` | 100 |
-| `jogging` | 100 |
-| `running` | 100 |
-| `walking` | 100 |
-
-Tổng dung lượng hiện tại khoảng 86,2 MiB. Dataset được lấy từ KTH Human
-Actions; xem [đặc tả dataset](docs/01-dataset/dataset-specification.md) để
-biết xuất xứ, nội dung, giới hạn và thống kê. Tên thư mục/file có thể được
-dùng cho kiểm kê hoặc đánh giá, nhưng tuyệt đối không làm đầu vào đặc trưng.
-
-## Cấu trúc dự án
-
-```text
-docs/                 Đề bài, báo cáo nguồn và đặc tả từng phần
-data/raw/             599 video nguồn
-data/processed/       Dữ liệu trung gian đã xử lý
-data/queries/         Video truy vấn
-data/metadata/        Metadata quản trị/đánh giá, không phải đặc trưng
-src/cbvr/             Package Python: preprocessing, features, database,
-                      retrieval, evaluation, api
-scripts/              Điểm vào dự kiến cho extract, index và search
-database/migrations/  Migration PostgreSQL/pgvector
-outputs/              Đặc trưng và kết quả sinh tự động
-tests/                Kiểm thử
-```
-
-## Thiết lập môi trường (Windows PowerShell)
-
-Yêu cầu Python 3.11 trở lên.
+Windows PowerShell:
 
 ```powershell
 py -3.11 -m venv .venv
 .\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 $env:PYTHONPATH = "src"
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
 ```
 
-## Chạy API hiện có
+Linux/macOS dùng `python3.11 -m venv .venv`, `source .venv/bin/activate` và
+`export PYTHONPATH=src`; chỉ sao chép `.env.example` nếu chưa có `.env`.
+
+Sửa `POSTGRES_PASSWORD` và `DATABASE_URL` trong `.env` cho khớp (URL-encode ký tự
+đặc biệt trong DSN). Python trên host kết nối `127.0.0.1`; container API dùng `db`.
+Đổi `POSTGRES_PORT` thì phải sửa cả cổng trong DSN host. Không commit `.env`.
+
+### 2. Dataset và sáu export
+
+Git **không chứa video, export, log hay PDF riêng tư**. Nhận dataset từ nhóm
+theo [đặc tả dữ liệu](docs/01-dataset/dataset-specification.md), đặt MP4 dưới
+`data/raw/<hành-động>/`. Có thể nhận sáu export cùng phiên bản từ nhóm,
+hoặc tự tạo bằng hướng dẫn [trích xuất toàn kho](docs/07-demo/demo-guide.md#2-tạo-sáu-export).
+
+Các tên file bắt buộc:
+
+| Nhóm | File dưới `outputs/extracted-features/` |
+| --- | --- |
+| A–D | `feature-a/all-videos.jsonl` … `feature-d/all-videos.jsonl` |
+| E–F | `feature-e/all.jsonl`, `feature-f/all.jsonl` |
+
+`extract_features.py` chỉ trích **một query**, không thay thế sáu export toàn kho.
+Bản clone chưa có dữ liệu vẫn chạy được các unit test độc lập.
+
+### 3. Nhập PostgreSQL và chạy web
+
+```powershell
+docker compose up -d db
+python scripts/build_index.py
+python -m uvicorn cbvr.api.main:app --host 127.0.0.1 --port 8000
+```
+
+Mở [giao diện](http://127.0.0.1:8000/), [health](http://127.0.0.1:8000/health)
+hoặc [OpenAPI](http://127.0.0.1:8000/docs).
+Nếu DB đã có catalog, không cần nhập lại. `build_index.py --force` công bố snapshot mới,
+giữ snapshot gốc cũ; phải restart API sau khi nhập hoặc đổi chiến lược tìm kiếm.
+
+Để chạy API bằng Docker thay cho Python host (vẫn cần dataset/export ở bước 2):
+
+```powershell
+docker compose build api
+docker compose run --rm api python scripts/build_index.py
+docker compose up -d api
+```
+
+Bỏ lệnh nhập nếu DB đã có catalog. Trên Linux, cấp quyền ghi thư mục `outputs/`
+cho user container `cbvr` trước khi chạy; không dùng quyền ghi toàn cục `777`.
+`docker compose down` giữ DB volume; **không thêm `-v`** nếu cần giữ dữ liệu.
+
+## Các lệnh thường dùng
+
+```powershell
+# CLI exact: video trong kho hoặc đường dẫn tới MP4 mới
+python scripts/run_search.py data/raw/boxing/person01_boxing_d1.mp4
+python scripts/extract_features.py data/queries/query.mp4 --output outputs/search-results/features.json
+python scripts/run_search.py data/queries/query.mp4 --output outputs/search-results/query.json
+
+# Kiểm chứng dữ liệu PostgreSQL với sáu export
+python scripts/verify_postgres.py
+
+# Đo HNSW so với exact; mặc định chỉ ghi báo cáo, không đổi cấu hình
+python scripts/calibrate_hybrid_search.py
+```
+
+Chỉ thêm `--activate` sau khi đọc báo cáo; restart API để nhận cấu hình.
+CLI `run_search.py` luôn là exact baseline. Ở kho 599 video đã đo, HNSW chậm hơn
+exact RAM nên **không bật chỉ vì đã có index**.
+[Xem công thức, chỉ mục và giới hạn recall](docs/05-similarity-search/runtime-search.md).
+
+## Kiểm thử
 
 ```powershell
 $env:PYTHONPATH = "src"
-uvicorn cbvr.api.main:app --reload
+python -m unittest discover -s tests -v
+python scripts/check_repository.py
+python -m compileall -q src scripts tests
 ```
 
-Kiểm tra tại `http://127.0.0.1:8000/health`; tài liệu OpenAPI tại
-`http://127.0.0.1:8000/docs`. Hiện API chỉ trả trạng thái `ok`, chưa kết nối
-CSDL và chưa cung cấp endpoint tìm kiếm.
+Test video thật tự bỏ qua nếu thiếu dataset; test PostgreSQL cần opt-in và DB riêng.
+[Hướng dẫn kiểm thử, PR và an toàn dữ liệu](CONTRIBUTING.md).
+GitHub Actions chạy unit test không cần dataset riêng, kiểm tra tài liệu và JavaScript;
+kết quả CI chỉ có sau khi đẩy lên GitHub.
 
-## Docker Compose
+## Đọc mã ở đâu?
 
-```powershell
-Copy-Item .env.example .env
-docker compose up --build
-```
+| Thư mục | Vai trò |
+| --- | --- |
+| `src/cbvr/preprocessing/` | Đọc video, vùng người, optical flow |
+| `src/cbvr/features/` | Sáu nhóm A–F và trích query tích hợp |
+| `src/cbvr/database/` | PostgreSQL repository và HNSW candidate provider |
+| `src/cbvr/retrieval/` | Catalog, profile, quality gate và xếp hạng |
+| `src/cbvr/api/` | API chính, UI chính và viewer log thí nghiệm riêng |
+| `database/migrations/` | SQL schema hiện hành |
+| `scripts/` | [Lệnh vận hành và thí nghiệm](scripts/README.md) |
+| `tests/` | Unit/integration test |
+| `docs/` | [Đặc tả, triển khai, đánh giá và kế hoạch](docs/README.md) |
+| `data/`, `outputs/` | Dữ liệu cục bộ, không đưa lên Git |
 
-Compose khởi động PostgreSQL có pgvector và API mẫu. Migration hiện chỉ bật
-extension `vector`; schema video/đặc trưng và kết nối CSDL từ API chưa được
-triển khai. Dừng bằng `Ctrl+C`, sau đó chạy `docker compose down`.
+## Giới hạn cần biết trước khi dùng
 
-## Các lệnh pipeline dự kiến
+Input hiện là MP4 **25 FPS**. Query thiếu bằng chứng có thể trả ít hơn 5 hoặc không có
+kết quả; điểm similarity không phải xác suất. Chưa hiệu chỉnh từ chối video ngoài
+miền KTH. Thiết kế BCNF đầy đủ là **thiết kế đích**, không phải toàn bộ schema đã triển khai.
 
-```powershell
-python scripts/extract_features.py
-python scripts/build_index.py
-python scripts/run_search.py
-```
+Đây là bản nghiên cứu/demo local, chưa phải dịch vụ Internet: còn xác thực/TLS,
+hạn mức tài nguyên decode, đồng bộ snapshot nhiều worker và kiểm thử tải.
+Không mở trực tiếp cổng API/DB ra Internet.
+[Việc còn lại và quyết định rà soát](docs/maintenance.md).
 
-Ba script hiện ném `NotImplementedError`; các lệnh trên chỉ là điểm vào dự
-kiến, chưa thực hiện trích xuất, lập chỉ mục hay tìm kiếm.
-
-## Trạng thái triển khai
-
-- [x] Bộ dữ liệu 599 video được đặt trong dự án.
-- [x] Đề bài, báo cáo chuẩn và đặc tả dataset/đặc trưng.
-- [x] API mẫu `/health`, cấu hình Docker và migration bật pgvector.
-- [ ] Tiền xử lý/mặt nạ và trích vector 324 chiều theo PDF.
-- [ ] Schema quản trị video, đặc trưng và chất lượng phép đo.
-- [ ] Tìm kiếm Top-5 chỉ dựa trên vector nội dung.
-- [ ] Bộ đánh giá, kết quả trung gian và demo hoàn chỉnh.
-
-## Git và dữ liệu
-
-`.gitignore` bỏ qua video trong `data/raw/`, dữ liệu truy vấn, metadata, dữ
-liệu xử lý, kết quả sinh tự động và PDF báo cáo gốc có thông tin cá nhân. Các
-file vẫn được giữ trên máy hiện tại. Khi clone dự án, cần tự cung cấp dataset
-và báo cáo nguồn; đặc tả đã biên soạn được lưu trong `docs/`. `.env.example`,
-tài liệu và file `.gitkeep` vẫn được theo dõi bằng Git.
+PDF nguồn riêng tư được giữ ngoài danh sách theo dõi. Nếu đã có trong commit cũ,
+`.gitignore` và bỏ theo dõi **không xóa lịch sử Git**; xem checklist trước khi push
+trong [CONTRIBUTING](CONTRIBUTING.md). Quyền sử dụng dataset/tài liệu bên ngoài cần
+được kiểm tra riêng; repository chưa tự cấp giấy phép cho các tài liệu đó.
