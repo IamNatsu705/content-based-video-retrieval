@@ -1,5 +1,7 @@
 # Mục lục tài liệu
 
+Để nắm nhanh kiến trúc, luồng xử lý và kết quả, đọc [báo cáo tổng quan hệ thống](system-overview.md).
+
 Nếu mới tham gia, đọc [README gốc](../README.md),
 [demo guide](07-demo/demo-guide.md), rồi phần nhiệm vụ của mình bên dưới.
 Mốc rà soát tài liệu: 25/11/2026. Schema SQL và code là bằng chứng triển khai;

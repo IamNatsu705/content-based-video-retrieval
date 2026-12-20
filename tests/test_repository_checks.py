@@ -3,9 +3,11 @@
 import unittest
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
+from unittest.mock import patch
 
-from scripts.check_repository import SENSITIVE_TEXT, local_targets
+from scripts.check_repository import SENSITIVE_TEXT, ignored_history_files, local_targets
 
 
 class RepositoryLinkTests(unittest.TestCase):
@@ -46,3 +48,34 @@ class RepositoryLinkTests(unittest.TestCase):
     def test_tilde_fence_can_contain_backticks(self):
         document = '~~~\n```\n[hidden](missing.md)\n~~~\n[ok](README.md)'
         self.assertEqual(list(local_targets(document)), [(5, 'README.md')])
+
+    def test_inline_html_images_and_links_are_checked(self):
+        document = ('<img src="report-assets/a%20b.png" width="128"/>\n'
+                    '<a href="docs/README.md#section">Docs</a>\n'
+                    '<img src="https://example.com/image.png"/>\n'
+                    '```html\n<img src="ignored.png"/>\n```')
+        self.assertEqual(list(local_targets(document)),
+                         [(1, 'report-assets/a b.png'), (2, 'docs/README.md')])
+
+    def test_deleted_private_file_is_still_detected_in_history(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+
+            def git(*args):
+                return subprocess.run(
+                    ['git', '-c', 'user.name=Test', '-c', 'user.email=test@example.com',
+                     '-c', 'commit.gpgsign=false', *args], cwd=root, check=True,
+                    stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                )
+
+            git('init')
+            (root / '.env').write_text('EXAMPLE=fixture\n', encoding='utf-8')
+            (root / '.env.example').write_text('EXAMPLE=placeholder\n', encoding='utf-8')
+            git('add', '.')
+            git('commit', '-m', 'Initial fixtures')
+            (root / '.env').unlink()
+            (root / '.gitignore').write_text('.env\n', encoding='utf-8')
+            git('add', '-A')
+            git('commit', '-m', 'Remove private fixture')
+            with patch('scripts.check_repository.ROOT', root):
+                self.assertEqual(ignored_history_files('HEAD'), {'.env'})

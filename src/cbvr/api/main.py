@@ -21,11 +21,10 @@ from cbvr.database.postgres_repository import (
     DatabaseUnavailable,
     database_summary,
     load_database,
-    search_runtime_settings,
 )
-from cbvr.features.combined import extract_all_from_path
+from cbvr.features.combined import extract_all_from_path, extract_query_from_path
 from cbvr.retrieval.catalog import canonical_id
-from cbvr.retrieval.engine import HybridSearchEngine, SearchEngine, query_from_combined
+from cbvr.retrieval.engine import CandidateRetrievalError, HybridSearchEngine, query_from_combined
 from .explanation import VisualTrace, explain_query, compare_features
 
 
@@ -39,19 +38,16 @@ EXTRACTION_SLOTS = asyncio.Semaphore(MAX_CONCURRENT_EXTRACTIONS)
 
 
 @lru_cache(maxsize=1)
-def search_engine() -> SearchEngine:
-    catalog, profile = load_database()
-    settings = search_runtime_settings()
-    if settings['strategy'] == 'hnsw_rerank':
-        provider = PostgresHnswCandidateProvider(
-            catalog_id=str(settings['catalog_id']),
-            video_ids=catalog.video_ids,
-            profile=profile,
-            candidate_limit=int(settings['candidate_limit']),
-            ef_search=int(settings['ef_search']),
-        )
-        return HybridSearchEngine(catalog, profile, provider)
-    return SearchEngine(catalog, profile)
+def search_engine() -> HybridSearchEngine:
+    catalog, profile, settings = load_database(include_settings=True)
+    provider = PostgresHnswCandidateProvider(
+        catalog_id=str(settings['catalog_id']),
+        catalog=catalog,
+        profile=profile,
+        candidate_limit=int(settings['candidate_limit']),
+        ef_search=int(settings['ef_search']),
+    )
+    return HybridSearchEngine(catalog, profile, provider)
 
 
 @asynccontextmanager
@@ -59,8 +55,7 @@ async def lifespan(_app: FastAPI):
     yield
     if search_engine.cache_info().currsize:
         engine = search_engine()
-        if isinstance(engine, HybridSearchEngine):
-            engine.provider.close()
+        engine.provider.close()
 
 
 app = FastAPI(title="Content-Based Video Retrieval API", version="1.1", lifespan=lifespan)
@@ -124,7 +119,7 @@ def videos() -> dict[str, object]:
 
 
 @app.get("/api/search/catalog")
-def search_catalog(video_id: str = Query(...), k: int = Query(5, ge=1, le=50)) -> dict[str, object]:
+def search_catalog(video_id: str = Query(...), k: int = Query(5, ge=1, le=5)) -> dict[str, object]:
     try:
         engine = search_engine()
         query = engine.catalog_query(video_id)
@@ -132,7 +127,10 @@ def search_catalog(video_id: str = Query(...), k: int = Query(5, ge=1, le=50)) -
         raise HTTPException(404, "Catalog video not found") from error
     except (DatabaseUnavailable, FileNotFoundError, ValueError, OSError) as error:
         raise HTTPException(503, str(error)) from error
-    result = engine.search(query, k=k, exclude_id=video_id)
+    try:
+        result = engine.search(query, k=k, exclude_id=video_id)
+    except CandidateRetrievalError as error:
+        raise HTTPException(503, str(error)) from error
     return {"query": video_id, "profile": "semantic-exact-v1", **result,
             "explanation": explain_query(engine, query), "extraction_seconds": 0,
             "source": "stored_features"}
@@ -174,10 +172,11 @@ def explain_catalog(video_id: str = Query(...)) -> dict:
 async def search_upload(
     request: Request,
     filename: str = Query("query.mp4"),
-    k: int = Query(5, ge=1, le=50),
+    k: int = Query(5, ge=1, le=5),
 ) -> dict[str, object]:
     """Accept a raw MP4 request body without requiring python-multipart."""
 
+    request_started = perf_counter()
     if not filename.lower().endswith(".mp4"):
         raise HTTPException(415, "Only MP4 query files are accepted")
     declared = request.headers.get("content-length")
@@ -200,12 +199,14 @@ async def search_upload(
                 temporary.write(chunk)
         if size == 0:
             raise HTTPException(400, "Query video is empty")
+        received_at = perf_counter()
         trace = VisualTrace()
         # Feature extraction is CPU/RAM heavy. Bound it per worker so a burst of
         # uploads cannot exhaust memory and make health checks unresponsive.
         async with EXTRACTION_SLOTS:
+            extraction_started = perf_counter()
             extracted = await asyncio.to_thread(
-                extract_all_from_path, temporary_path, observer=trace
+                extract_query_from_path, temporary_path, observer=trace
             )
         engine = search_engine()
         query = query_from_combined(extracted)
@@ -214,18 +215,30 @@ async def search_upload(
             query,
             k=k,
         )
-        return {
+        response = {
             "query": filename,
             "profile": "semantic-exact-v1",
             "extraction_seconds": extracted.elapsed_seconds,
+            "preprocessing": extracted.preprocessing,
+            "timings": {
+                "receive_seconds": received_at - request_started,
+                "queue_seconds": extraction_started - received_at,
+                "decode_normalize_seconds": extracted.decode_seconds,
+                "extract_seconds": extracted.elapsed_seconds,
+                "search_seconds": float(result["ranking_ms"]) / 1000,
+            },
             "explanation": explain_query(engine, query),
             "visuals": {**trace.to_dict(), "source": "query_extraction"},
             "source": "uploaded_video",
             **result,
         }
+        # Includes explanation/visual assembly; HTTP serialization and transfer
+        # are measured separately by the client, not by this server clock.
+        response["timings"]["server_processing_seconds"] = perf_counter() - request_started
+        return response
     except HTTPException:
         raise
-    except DatabaseUnavailable as error:
+    except (DatabaseUnavailable, CandidateRetrievalError) as error:
         raise HTTPException(503, str(error)) from error
     except (FileNotFoundError, ValueError, OSError) as error:
         raise HTTPException(422, str(error)) from error

@@ -27,21 +27,38 @@ query exact trả đủ Top-5; Recall@5 chỉ tính trên các query có kết q
 | 100 | 100% | 100% | 6,032 ms | 26,370 ms |
 | 200 | 100% | 100% | 6,802 ms | 32,385 ms |
 
-Kết luận: chọn exact cho catalog hiện tại. HNSW đã đúng về kết quả từ `M=50`
-nhưng chưa có lợi về tốc độ vì sáu truy vấn chỉ mục đắt hơn quét 599 hàng trong
+Kết luận: HNSW ở `M=50` khớp Top-5 trên tập query đã đo nhưng chưa có lợi về tốc độ ở 599 video, vì sáu truy vấn chỉ mục đắt hơn quét 599 hàng trong
 RAM. Sáu index chiếm khoảng 1,8 MiB. PostgreSQL chọn quét tuần tự cho B120 ở quy
-mô này và dùng HNSW cho các nhóm còn lại; planner được phép chọn đường rẻ nhất.
+mô này trong lượt đo cũ.
+
+## Đo lại cấu hình phục vụ ngày 26/11/2026
+
+Sau migration 003, đo toàn bộ 599 truy vấn của active catalog với `M=50`,
+`ef_search=200`. `EXPLAIN` xác nhận sáu truy vấn nhóm dùng sáu chỉ mục HNSW.
+Có 558 truy vấn đủ đặc trưng và 41 truy vấn bị từ chối; không có lỗi truy vấn
+hoặc thiếu số ứng viên theo nhóm.
+
+| Top-5 agreement | Recall@5 trên 558 truy vấn | p95 exact ngoại tuyến | p95 HNSW và xếp hạng lại | Hợp ứng viên trung vị / p95 |
+| ---: | ---: | ---: | ---: | ---: |
+| 100% | 100% | 5,441 ms | 25,809 ms | 160 / 200 ID |
+
+Các p95 bao gồm lấy ứng viên, hợp ID và chấm lại, không gồm trích xuất video
+hoặc HTTP. HNSW vẫn chậm hơn exact ở 599 video. Kết quả này không bảo đảm độ
+khớp hoặc thời gian cho catalog lớn hơn. Bản đo máy đọc ở
+`outputs/evaluation/hybrid-search-calibration.json`; kiểm tra HTTP ở
+`outputs/evaluation/postgres-runtime-smoke-20261126/summary.json`.
 
 ## Quy tắc đưa vào vận hành
 
-`scripts/calibrate_hybrid_search.py --activate` thử nhiều `M`, ghi toàn bộ bước
-trung gian vào JSON và chỉ đặt `strategy=hnsw_rerank` khi:
+`scripts/calibrate_hybrid_search.py` thử nhiều `M`, ghi toàn bộ bước
+trung gian vào JSON và dùng exact làm bộ đối chiếu ngoại tuyến. Đánh giá:
 
 - Top-5 agreement với exact bằng 100%;
 - Recall@5 bằng 100% trên query được phục vụ;
-- p95 hybrid thấp hơn exact ít nhất 10%.
+- p95 của toàn bộ bước lấy ứng viên, hợp ID và chấm lại.
 
-Nếu không đạt, cấu hình vẫn là exact. Nếu HNSW lỗi hoặc tập ứng viên không sinh
-đủ năm kết quả hợp lệ, runtime quay về exact và trả lý do trong `retrieval_trace`.
+Runtime luôn dùng HNSW. `--persist-limit M` lưu `M` và `ef_search` đã đo cho
+catalog hiện hành. Nếu HNSW trả thiếu hàng do lọc hoặc lỗi, runtime báo lỗi;
+nếu dưới năm ứng viên qua quality gate, runtime trả đúng số video hợp lệ và lý do.
 
-Tệp máy đọc: `outputs/evaluation/hybrid-search-calibration-20261125.json`.
+Tệp máy đọc lịch sử: `outputs/evaluation/hybrid-search-calibration-20261125.json`.

@@ -30,7 +30,8 @@ class PostgresRepositoryTests(unittest.TestCase):
         write_database(self.dsn, self.catalog, self.profile, overwrite=True)
 
     def test_round_trip_and_ranking_preserved(self):
-        catalog, profile = load_database(self.dsn)
+        catalog, profile, settings = load_database(self.dsn, include_settings=True)
+        self.assertEqual(settings['catalog_id'], database_summary(self.dsn)['catalog_id'])
         self.assertEqual(catalog.video_ids, self.catalog.video_ids)
         self.assertEqual(profile.to_dict(), self.profile.to_dict())
         for group in catalog.groups:
@@ -80,9 +81,11 @@ class PostgresRepositoryTests(unittest.TestCase):
     def test_six_hnsw_candidate_spaces_feed_the_exact_reranker(self):
         catalog, profile = load_database(self.dsn)
         settings = search_runtime_settings(self.dsn)
-        self.assertEqual(settings['strategy'], 'exact')
+        self.assertEqual(settings['strategy'], 'hnsw_rerank')
+        self.assertEqual(settings['candidate_limit'], 50)
+        self.assertEqual(settings['ef_search'], 200)
         provider = PostgresHnswCandidateProvider(
-            catalog_id=settings['catalog_id'], video_ids=catalog.video_ids,
+            catalog_id=settings['catalog_id'], catalog=catalog,
             profile=profile, candidate_limit=12, ef_search=40, dsn=self.dsn,
         )
         try:
@@ -100,10 +103,12 @@ class PostgresRepositoryTests(unittest.TestCase):
         finally:
             provider.close()
 
-    def test_catalog_without_ann_calibration_safely_defaults_to_exact(self):
+    def test_catalog_without_ann_configuration_is_not_served(self):
         catalog_id = database_summary(self.dsn)['catalog_id']
         with psycopg.connect(self.dsn, connect_timeout=5) as db:
             db.execute('DELETE FROM cbvr.search_runtime_config WHERE catalog_id=%s',
                        (catalog_id,))
-        self.assertEqual(search_runtime_settings(self.dsn)['strategy'], 'exact')
-        self.assertEqual(database_summary(self.dsn)['search']['strategy'], 'exact')
+        with self.assertRaisesRegex(ValueError, 'no HNSW runtime configuration'):
+            search_runtime_settings(self.dsn)
+        with self.assertRaisesRegex(ValueError, 'no HNSW runtime configuration'):
+            database_summary(self.dsn)

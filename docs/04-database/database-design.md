@@ -1,8 +1,9 @@
 # Thiết kế CSDL: hiện hành và hướng mở rộng
 
 Nguồn xác định cấu trúc đang chạy là
-[migration 001](../../database/migrations/001_initial.sql) và
-[migration 002](../../database/migrations/002_hybrid_search.sql).
+[migration 001](../../database/migrations/001_initial.sql),
+[migration 002](../../database/migrations/002_hybrid_search.sql) và
+[migration 003](../../database/migrations/003_hnsw_only.sql).
 Phương án hai bảng ban đầu đã được thay thế; không dùng nó để viết SQL mới.
 
 ## Bảy bảng trong schema `cbvr`
@@ -15,7 +16,7 @@ Phương án hai bảng ban đầu đã được thay thế; không dùng nó đ
 | `feature_groups` | `(catalog_id, video_id, group_code)` | Sáu vector float64 + mask + chất lượng |
 | `active_catalog` | `singleton` | Con trỏ snapshot được công bố |
 | `search_group_vectors` | `(catalog_id, video_id, group_code)` | Vector float32 dẫn xuất cho sáu chỉ mục HNSW |
-| `search_runtime_config` | `catalog_id` | Exact/HNSW, tham số ứng viên, kết quả hiệu chỉnh |
+| `search_runtime_config` | `catalog_id` | $M$, `ef_search` và số đo kiểm chứng từng catalog |
 
 Vector gốc và vector ANN không có cùng vai trò: bản gốc giữ độ chính xác phép đo,
 bản ANN dùng tìm ứng viên và có thể dựng lại. Video, ảnh/log trung gian không lưu

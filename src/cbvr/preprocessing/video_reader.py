@@ -5,7 +5,7 @@ Mỗi lần gọi chỉ giải mã một video. Các frame được giữ nguyê
 thứ tự đọc, không loại bỏ frame và không thay đổi FPS.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from math import isclose, isfinite
 from pathlib import Path
 from typing import Iterator
@@ -28,6 +28,7 @@ class GrayVideo:
 
     frames: np.ndarray
     fps: float
+    preprocessing: dict[str, object] = field(default_factory=dict)
 
     @property
     def frame_count(self) -> int:

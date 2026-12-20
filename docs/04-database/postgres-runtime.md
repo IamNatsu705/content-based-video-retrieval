@@ -44,7 +44,7 @@ catalogs                    catalog_id, extractor_version, profile_json, created
   │                  FK (catalog_id, video_id) → videos
   └──── active_catalog      một con trỏ tới phiên bản kho đang được công bố
 search_group_vectors        vector ANN, FK tới feature_groups; sáu HNSW A–F
-search_runtime_config       một cấu hình exact/HNSW cho mỗi catalog
+search_runtime_config       M, ef_search và số đo cho mỗi catalog
 ```
 
 | Thành phần | Kiểu và nội dung | Lý do |
@@ -103,11 +103,12 @@ Tự đồng bộ cache theo catalog_id là bước cần thêm khi chạy nhi�
 Docker Compose dùng image PostgreSQL 16 có pgvector, volume dữ liệu riêng,
 healthcheck và chỉ publish cổng DB/API trên `127.0.0.1`. Migration 002 bật extension,
 tạo sáu HNSW theo A–F và bảng cấu hình hiệu chỉnh. PostgreSQL không có extension
-`vector` không còn đáp ứng schema phiên bản 2.
+`vector` không còn đáp ứng schema phiên bản 3. Migration 003 bỏ lựa chọn
+exact/HNSW trong runtime; DB hiện có cần chạy `scripts/migrate_database.py`.
 
 Mỗi lần công bố catalog, builder dựng lại tối đa sáu vector ANN cho từng video,
 chỉ ghi nhóm qua quality gate. Bảng dẫn xuất chỉ giữ catalog active; snapshot A–F
-float64 cũ vẫn được giữ để rollback. Việc xóa vector dẫn xuất cũ, ghi vector mới và
+float64 cũ vẫn được giữ để có thể dựng lại chỉ mục khi cần phục hồi. Việc xóa vector dẫn xuất cũ, ghi vector mới và
 đổi `active_catalog` nằm cùng transaction nên reader không thấy trạng thái nửa cũ
 nửa mới.
 
@@ -127,16 +128,17 @@ Sao lưu cả `data/raw/` và export gốc: dump DB không chứa video. Không 
 chưa tự động xóa. Chỉ dọn theo chính sách lưu giữ sau khi đã có backup và xác định
 snapshot không còn được worker nào sử dụng.
 
-Khôi phục bản dữ liệu trước có thể thực hiện bằng transaction cập nhật con trỏ
-`active_catalog` tới một catalog_id đã kiểm tra đầy đủ, rồi restart worker. Chưa có
-nút rollback công khai trên giao diện; hạn chế quyền thay con trỏ cho người quản trị.
+Khôi phục catalog cũ cần dựng lại `search_group_vectors` từ vector gốc và profile
+của catalog đó, rồi cập nhật `active_catalog` trong cùng transaction và restart
+worker. Chỉ đổi con trỏ sẽ để HNSW của catalog cũ rỗng. Chưa có lệnh rollback
+công khai; thao tác phục hồi cần được kiểm chứng trên DB thử nghiệm.
 
 ## Lộ trình tăng quy mô có điều kiện
 
 | Khi phát sinh | Thay đổi | Bằng chứng cần có |
 | --- | --- | --- |
 | Nhiều worker và cập nhật kho thường xuyên | Phát hiện catalog_id mới, chuẩn bị snapshot rồi đổi atomically trong mỗi worker | Query không trộn phiên bản; đo thời gian reload và bộ nhớ kép |
-| Độ trễ exact vượt mục tiêu | Chạy lại bộ hiệu chỉnh sáu HNSW và chỉ bật cấu hình đạt điều kiện | Recall@5=100%, Top-5 giống 100%, p95 giảm ít nhất 10% |
+| Kho tăng hoặc profile đổi | Chạy lại bộ đối chiếu HNSW với exact và điều chỉnh M, ef_search theo số đo | Ghi Recall@5, Top-5 agreement và p95 toàn luồng |
 | Nhiều upload đồng thời | Giới hạn decode/flow bằng semaphore theo worker; khi cần thêm hàng đợi riêng | Độ trễ khi tải cao, giới hạn CPU/RAM và xử lý lỗi |
 | Nhiều máy phục vụ media | Kho object/file dùng chung, ID media ổn định | Quyền truy cập và khả năng tìm lại video sau chuyển nơi lưu |
 | Triển khai ngoài máy local | Role API SELECT-only, role importer riêng, TLS, secret management, xác thực và backup/restore được diễn tập | Kiểm thử quyền, tải và phục hồi |

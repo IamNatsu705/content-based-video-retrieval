@@ -22,7 +22,8 @@ from cbvr.retrieval.engine import QueryGroup, SearchEngine, SearchProfile, deriv
 ROOT = Path(__file__).resolve().parents[3]
 MIGRATIONS = tuple(sorted((ROOT / 'database' / 'migrations').glob('*.sql')))
 IMPORT_LOCK = 731904271
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
+EXTRACTOR_VERSION = 'af-contract-v1'
 
 
 class DatabaseUnavailable(RuntimeError):
@@ -95,7 +96,7 @@ def write_database(dsn: str | None, catalog: Catalog, profile: SearchProfile,
             raise FileExistsError('An active PostgreSQL catalog exists; use --force to publish a new version.')
         db.execute('INSERT INTO cbvr.catalogs '
                    '(catalog_id,video_count,extractor_version,profile_id,profile_json) VALUES (%s,%s,%s,%s,%s)',
-                   (catalog_id, len(catalog.video_ids), 'af-contract-v1',
+                   (catalog_id, len(catalog.video_ids), EXTRACTOR_VERSION,
                     'semantic-exact-v1', Jsonb(profile.to_dict())))
         with db.cursor().copy('COPY cbvr.videos '
                              '(catalog_id,video_id,frame_count,pair_count,fps,height,width) FROM STDIN') as copy:
@@ -130,8 +131,8 @@ def write_database(dsn: str | None, catalog: Catalog, profile: SearchProfile,
                     literal = '[' + ','.join(format(float(value), '.9g') for value in vector) + ']'
                     valid_fraction = float(matrix.valid[index, active].sum() / denominator)
                     copy.write_row((catalog_id, key, group, literal, valid_fraction))
-        db.execute('INSERT INTO cbvr.search_runtime_config(catalog_id,strategy) VALUES (%s,%s)',
-                   (catalog_id, 'exact'))
+        db.execute('INSERT INTO cbvr.search_runtime_config(catalog_id,candidate_limit,ef_search) '
+                   'VALUES (%s,%s,%s)', (catalog_id, 50, 200))
         # Only a fully written and validated snapshot becomes visible to new loaders.
         db.execute('INSERT INTO cbvr.active_catalog(singleton,catalog_id) VALUES (true,%s) '
                    'ON CONFLICT (singleton) DO UPDATE SET catalog_id=EXCLUDED.catalog_id', (catalog_id,))
@@ -140,14 +141,30 @@ def write_database(dsn: str | None, catalog: Catalog, profile: SearchProfile,
 
 def _active(db):
     _check_schema(db)
-    row = db.execute('SELECT c.catalog_id,c.video_count,c.profile_id,c.profile_json '
+    row = db.execute('SELECT c.catalog_id,c.video_count,c.extractor_version,c.profile_id,c.profile_json '
                      'FROM cbvr.catalogs c JOIN cbvr.active_catalog a USING(catalog_id)').fetchone()
     if row is None:
         raise ValueError('No active PostgreSQL catalog; run scripts/build_index.py.')
-    return row
+    if row[2] != EXTRACTOR_VERSION:
+        raise ValueError('Active catalog uses an unsupported extractor version')
+    return row[:2] + row[3:]
 
 
-def load_database(dsn: str | None = None) -> tuple[Catalog, SearchProfile]:
+def _runtime_settings(db, catalog_id) -> dict[str, object]:
+    row = db.execute(
+        'SELECT candidate_limit,ef_search,evaluated_queries,top5_agreement,'
+        'recall_at_5,exact_p95_ms,hybrid_p95_ms '
+        'FROM cbvr.search_runtime_config WHERE catalog_id=%s', (catalog_id,)
+    ).fetchone()
+    if row is None:
+        raise ValueError('Active catalog has no HNSW runtime configuration')
+    return dict(zip(
+        ('candidate_limit', 'ef_search', 'evaluated_queries',
+         'top5_agreement', 'recall_at_5', 'exact_p95_ms', 'hybrid_p95_ms'), row
+    )) | {'catalog_id': str(catalog_id), 'strategy': 'hnsw_rerank'}
+
+
+def load_database(dsn: str | None = None, *, include_settings: bool = False):
     """Read one consistent snapshot, with arrays and profile from the same build."""
     with connection(dsn, readonly=True) as db:
         catalog_id, expected_count, profile_id, payload = _active(db)
@@ -158,6 +175,7 @@ def load_database(dsn: str | None = None) -> tuple[Catalog, SearchProfile]:
                           'observation_count,observation_ratio,quality_json '
                           'FROM cbvr.feature_groups WHERE catalog_id=%s '
                           'ORDER BY group_code,video_id COLLATE "C"', (catalog_id,)).fetchall()
+        settings = _runtime_settings(db, catalog_id) if include_settings else None
     if len(videos) != expected_count or len(rows) != expected_count * 6:
         raise ValueError('Incomplete PostgreSQL catalog snapshot')
     if profile_id != 'semantic-exact-v1' or payload.get('version') != profile_id:
@@ -177,7 +195,8 @@ def load_database(dsn: str | None = None) -> tuple[Catalog, SearchProfile]:
             quality=tuple(row[7] for row in selected))
     catalog = Catalog(keys, inputs, groups)
     _validate_catalog(catalog)
-    return catalog, SearchProfile.from_dict(payload)
+    loaded = (catalog, SearchProfile.from_dict(payload))
+    return (*loaded, settings) if include_settings else loaded
 
 
 def database_summary(dsn: str | None = None) -> dict:
@@ -189,34 +208,23 @@ def database_summary(dsn: str | None = None) -> dict:
                                  (catalog_id,)).fetchall())
         if video_count != expected_count or any(groups.get(g.upper()) != expected_count for g in GROUPS):
             raise ValueError('Incomplete PostgreSQL catalog snapshot')
-        runtime = db.execute('SELECT strategy,candidate_limit,ef_search '
+        runtime = db.execute('SELECT candidate_limit,ef_search '
                              'FROM cbvr.search_runtime_config WHERE catalog_id=%s',
                              (catalog_id,)).fetchone()
-        runtime = runtime or ('exact', 100, 100)
+        if runtime is None:
+            raise ValueError('Active catalog has no HNSW runtime configuration')
         ann_rows = db.execute('SELECT count(*) FROM cbvr.search_group_vectors '
                               'WHERE catalog_id=%s', (catalog_id,)).fetchone()[0]
         return {'backend': 'postgresql', 'catalog_id': str(catalog_id), 'schema_version': SCHEMA_VERSION,
                 'videos': video_count, 'feature_rows': sum(groups.values()), 'groups': groups,
                 'profile': profile_id,
                 'catalog_versions': db.execute('SELECT count(*) FROM cbvr.catalogs').fetchone()[0],
-                'search': {'strategy': runtime[0], 'candidate_limit': runtime[1],
-                           'ef_search': runtime[2], 'ann_rows': ann_rows}}
+                'search': {'strategy': 'hnsw_rerank', 'candidate_limit': runtime[0],
+                           'ef_search': runtime[1], 'ann_rows': ann_rows}}
 
 
 def search_runtime_settings(dsn: str | None = None) -> dict[str, object]:
-    """Return the calibrated strategy for the active immutable catalog."""
+    """Return HNSW candidate parameters for the active catalog."""
     with connection(dsn, readonly=True) as db:
         catalog_id, _, _, _ = _active(db)
-        row = db.execute(
-            'SELECT strategy,candidate_limit,ef_search,evaluated_queries,top5_agreement,'
-            'recall_at_5,exact_p95_ms,hybrid_p95_ms '
-            'FROM cbvr.search_runtime_config WHERE catalog_id=%s', (catalog_id,)
-        ).fetchone()
-        if row is None:
-            # A retained schema-v1 catalog can still be rolled back safely. It
-            # has no derived ANN rows, so exact mode is the only valid default.
-            row = ('exact', 100, 100, 0, None, None, None, None)
-        return dict(zip(
-            ('strategy', 'candidate_limit', 'ef_search', 'evaluated_queries',
-             'top5_agreement', 'recall_at_5', 'exact_p95_ms', 'hybrid_p95_ms'), row
-        )) | {'catalog_id': str(catalog_id)}
+        return _runtime_settings(db, catalog_id)

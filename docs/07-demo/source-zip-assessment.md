@@ -59,8 +59,9 @@ chi tiết theo nhóm, endpoint phát video có allowlist và UI không phụ th
 
 Không dùng: extractor PP-HumanSeg của source ngoài, schema vector ghép 324 làm bản ghi
 chuẩn, normalizer fit theo từng query, lọc person trong production ranking, và giới hạn
-chỉ truy vấn video đã index. Mô hình ONNX và database trong ZIP vẫn nằm cô lập dưới
-`tmp/external-review/`, không được sao vào source chính.
+chỉ truy vấn video đã index. Khi đánh giá, mô hình ONNX và database trong ZIP được đặt
+cô lập dưới `tmp/external-review/`, không được sao vào source chính. Bản tạm này đã
+được xóa trong đợt dọn dự án ngày 17/12/2026.
 
 ## Kết quả tích hợp
 

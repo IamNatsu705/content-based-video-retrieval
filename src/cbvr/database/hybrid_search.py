@@ -8,13 +8,14 @@ from typing import Any
 import numpy as np
 from psycopg import sql
 
-from cbvr.features.combined import GROUP_SIZES
-from cbvr.retrieval.catalog import canonical_id
+from cbvr.features.combined import GROUPS, GROUP_SIZES
+from cbvr.retrieval.catalog import Catalog, canonical_id
 from cbvr.retrieval.engine import (
     CandidateRetrievalError,
     CandidateSelection,
     QueryGroup,
     SearchProfile,
+    _basic_usable,
     derived_group_vector,
 )
 from .postgres_repository import DatabaseUnavailable, database_url
@@ -31,7 +32,7 @@ class PostgresHnswCandidateProvider:
         self,
         *,
         catalog_id: str,
-        video_ids: tuple[str, ...],
+        catalog: Catalog,
         profile: SearchProfile,
         candidate_limit: int,
         ef_search: int,
@@ -42,8 +43,13 @@ class PostgresHnswCandidateProvider:
         self.profile = profile
         self.candidate_limit = int(candidate_limit)
         self.ef_search = int(ef_search)
-        self.video_ids = video_ids
-        self.index = {canonical_id(value): index for index, value in enumerate(video_ids)}
+        self.video_ids = catalog.video_ids
+        self.index = {canonical_id(value): index for index, value in enumerate(self.video_ids)}
+        self.usable = {
+            group: _basic_usable(catalog.groups[group], profile.groups[group].active)
+            for group in GROUPS
+        }
+        self.usable_counts = {group: int(mask.sum()) for group, mask in self.usable.items()}
         if pool is None:
             try:
                 from psycopg_pool import ConnectionPool
@@ -111,12 +117,31 @@ class PostgresHnswCandidateProvider:
             parameters.extend((literal, self.candidate_limit))
 
         statement = sql.SQL(' UNION ALL ').join(clauses)
+        excluded_position = self.index.get(canonical_id(excluded)) if excluded is not None else None
+        available = {
+            group: self.usable_counts[group] - int(
+                excluded_position is not None and self.usable[group][excluded_position]
+            )
+            for group in query_groups
+        }
+        if not any(available.values()):
+            return CandidateSelection(
+                np.empty(0, dtype=np.int64), {group: 0 for group in query_groups},
+                (perf_counter() - started) * 1000, self.candidate_limit,
+            )
         try:
             with self.pool.connection() as db:
                 db.execute("SELECT set_config('hnsw.ef_search', %s, true)",
                            (str(self.ef_search),))
                 db.execute("SELECT set_config('hnsw.iterative_scan', 'strict_order', true)")
+                db.execute("SELECT set_config('hnsw.max_scan_tuples', %s, true)",
+                           (str(max(20000, len(self.video_ids) * 10)),))
+                # The derived table contains only the active catalog. Force the
+                # six expression indexes even while the collection is small.
+                db.execute("SELECT set_config('enable_seqscan', 'off', true)")
                 rows = db.execute(statement, parameters).fetchall()
+        except CandidateRetrievalError:
+            raise
         except Exception as error:
             raise CandidateRetrievalError('PostgreSQL HNSW candidate query failed') from error
 
@@ -125,9 +150,16 @@ class PostgresHnswCandidateProvider:
         for video_id, group in rows:
             position = self.index.get(canonical_id(video_id))
             if position is None:
-                continue
+                raise CandidateRetrievalError('HNSW returned a video outside the loaded catalog')
             positions.add(position)
             per_group[group] += 1
+        for group in query_groups:
+            expected = min(self.candidate_limit, available.get(group, 0))
+            if per_group[group] < expected:
+                raise CandidateRetrievalError(
+                    f'HNSW returned too few candidates for group {group.upper()}: '
+                    f'{per_group[group]} of {expected}'
+                )
         elapsed_ms = (perf_counter() - started) * 1000
         return CandidateSelection(
             np.asarray(sorted(positions), dtype=np.int64),

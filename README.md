@@ -13,10 +13,13 @@ pgvector, FastAPI và giao diện giải thích bằng ảnh/bước trung gian.
   Giá trị chỉ lấy từ hình ảnh theo thời gian; nhãn, tên file và person ID không tham gia chấm điểm.
 - PostgreSQL lưu snapshot, vector gốc float64, validity mask, chất lượng và profile chuẩn hóa.
   Video/ảnh/log nằm trên filesystem; **không dùng SQLite**.
-- Exact scan NumPy trên snapshot RAM là mặc định. Sáu chỉ mục HNSW hỗ trợ lấy ứng viên
-  rồi chấm lại bằng cùng công thức; chỉ bật ở API sau khi đo độ đúng và tốc độ.
+- Sáu chỉ mục HNSW lấy ứng viên theo A–F; hệ thống hợp ID rồi chấm lại bằng
+  vector gốc, mask, trọng số và support. Exact chỉ dùng để kiểm chứng ngoại tuyến.
 - Query từ catalog hoặc upload MP4 mới; giao diện hiển thị Top-5, quality gate,
   khoảng cách/điểm A–F và ảnh xám, mask, vùng người, chuyển động.
+- MP4 mới được lấy mẫu về 25 Hz và thu nhỏ giữ tỷ lệ, xử lý toàn bộ thời lượng.
+  [Chín kịch bản đã đo](docs/06-evaluation/query-scenarios.md) gồm video độc lập
+  và ngoài KTH; clip 0,4 s bị từ chối vì thiếu quan sát. S không phải bộ phát hiện lớp lạ.
 - Snapshot đánh giá 25/11/2026: 599 video, P@5 thăm dò 80,10%, 558/599 query đủ Top-5.
   Đây không phải độ chính xác trên một tập kiểm thử cuối chưa từng dùng.
   [Phạm vi và số đo](docs/06-evaluation/evaluation.md).
@@ -91,7 +94,7 @@ cho user container `cbvr` trước khi chạy; không dùng quyền ghi toàn c�
 ## Các lệnh thường dùng
 
 ```powershell
-# CLI exact: video trong kho hoặc đường dẫn tới MP4 mới
+# CLI phục vụ: video trong kho hoặc đường dẫn tới MP4 mới
 python scripts/run_search.py data/raw/boxing/person01_boxing_d1.mp4
 python scripts/extract_features.py data/queries/query.mp4 --output outputs/search-results/features.json
 python scripts/run_search.py data/queries/query.mp4 --output outputs/search-results/query.json
@@ -99,13 +102,14 @@ python scripts/run_search.py data/queries/query.mp4 --output outputs/search-resu
 # Kiểm chứng dữ liệu PostgreSQL với sáu export
 python scripts/verify_postgres.py
 
-# Đo HNSW so với exact; mặc định chỉ ghi báo cáo, không đổi cấu hình
+# Đo HNSW so với exact ngoại tuyến; mặc định chỉ ghi báo cáo
 python scripts/calibrate_hybrid_search.py
 ```
 
-Chỉ thêm `--activate` sau khi đọc báo cáo; restart API để nhận cấu hình.
-CLI `run_search.py` luôn là exact baseline. Ở kho 599 video đã đo, HNSW chậm hơn
-exact RAM nên **không bật chỉ vì đã có index**.
+Với DB đã tạo trước migration 003, chạy `python scripts/migrate_database.py`
+trước khi khởi động API mới. `--persist-limit 50` lưu `M` và `ef_search` của mức
+đã đo; sau đó restart API để nhận cấu hình. Ở kho 599 video đã đo, HNSW chậm hơn
+exact RAM, nên cần đo lại khi catalog thay đổi.
 [Xem công thức, chỉ mục và giới hạn recall](docs/05-similarity-search/runtime-search.md).
 
 ## Kiểm thử
@@ -139,7 +143,7 @@ kết quả CI chỉ có sau khi đẩy lên GitHub.
 
 ## Giới hạn cần biết trước khi dùng
 
-Input hiện là MP4 **25 FPS**. Query thiếu bằng chứng có thể trả ít hơn 5 hoặc không có
+Input là MP4 được lấy mẫu về **25 Hz**, giữ toàn bộ thời lượng. Query thiếu bằng chứng có thể trả ít hơn 5 hoặc không có
 kết quả; điểm similarity không phải xác suất. Chưa hiệu chỉnh từ chối video ngoài
 miền KTH. Thiết kế BCNF đầy đủ là **thiết kế đích**, không phải toàn bộ schema đã triển khai.
 

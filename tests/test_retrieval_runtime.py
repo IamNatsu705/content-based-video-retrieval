@@ -1,13 +1,16 @@
-"""Runtime integration tests for catalog persistence and exact search."""
+"""Ranking and HNSW candidate boundary tests."""
 
 import unittest
+from contextlib import contextmanager
 
 import numpy as np
 
 from cbvr.features.combined import GROUPS, GROUP_SIZES
+from cbvr.database.hybrid_search import PostgresHnswCandidateProvider
 from cbvr.retrieval.catalog import Catalog, GroupMatrix
 from cbvr.retrieval.engine import (
     CandidateSelection,
+    CandidateRetrievalError,
     HybridSearchEngine,
     QueryGroup,
     SearchEngine,
@@ -92,7 +95,7 @@ class RetrievalRuntimeTests(unittest.TestCase):
         self.assertEqual(exact['results'], reranked['results'])
         self.assertEqual(reranked['reranked_candidates'], 7)
 
-    def test_hybrid_falls_back_when_candidate_set_cannot_fill_top_five(self):
+    def test_hybrid_returns_only_eligible_ann_candidates_when_fewer_than_five(self):
         class TooSmallProvider:
             def select(self, query, query_groups, *, exclude_id):
                 return CandidateSelection(np.array([0, 1]), {'a': 2}, .1, 2)
@@ -100,10 +103,48 @@ class RetrievalRuntimeTests(unittest.TestCase):
         engine = HybridSearchEngine(self.catalog, self.profile, TooSmallProvider())
         key = self.catalog.video_ids[4]
         result = engine.search(engine.catalog_query(key), exclude_id=key)
-        self.assertEqual(result['mode'], 'quality_gated_exact_fallback')
-        self.assertEqual(len(result['results']), 5)
-        self.assertEqual(result['retrieval_trace']['strategy'], 'exact_fallback')
-        self.assertIn('fewer positions', result['retrieval_trace']['fallback_reason'])
+        self.assertEqual(result['mode'], 'hnsw_rerank')
+        self.assertEqual(len(result['results']), 2)
+        self.assertEqual(result['retrieval_trace']['strategy'], 'hnsw_rerank')
+        self.assertIsNotNone(result['shortfall_reason'])
+
+    def test_insufficient_query_does_not_call_ann_or_exact_scan(self):
+        class NoCallProvider:
+            def select(self, *args, **kwargs):
+                raise AssertionError('ANN must not run for an unusable query')
+
+        engine = HybridSearchEngine(self.catalog, self.profile, NoCallProvider())
+        query = engine.catalog_query(self.catalog.video_ids[0])
+        for group in GROUPS:
+            query[group] = QueryGroup(query[group].vector, query[group].valid, 0, 0.0)
+        result = engine.search(query)
+        self.assertEqual(result['reason'], 'insufficient_features')
+        self.assertEqual(result['reranked_candidates'], 0)
+        self.assertEqual(result['retrieval_trace']['strategy'], 'hnsw_rerank')
+
+    def test_provider_rejects_group_underfill_after_catalog_filtering(self):
+        class FakeConnection:
+            def execute(self, statement, parameters=None):
+                self.rows = [(self_id, 'a')] if not isinstance(statement, str) else []
+                return self
+
+            def fetchall(self):
+                return self.rows
+
+        class FakePool:
+            @contextmanager
+            def connection(self):
+                yield FakeConnection()
+
+        self_id = self.catalog.video_ids[1]
+        provider = PostgresHnswCandidateProvider(
+            catalog_id='catalog', catalog=self.catalog,
+            profile=self.profile, candidate_limit=5, ef_search=40, pool=FakePool(),
+        )
+        engine = HybridSearchEngine(self.catalog, self.profile, provider)
+        query = engine.catalog_query(self.catalog.video_ids[4])
+        with self.assertRaisesRegex(CandidateRetrievalError, 'group A: 1 of 5'):
+            engine.search(query, exclude_id=self.catalog.video_ids[4])
 
     def test_derived_ann_vector_zero_fills_only_missing_or_inactive_dimensions(self):
         engine = SearchEngine(self.catalog, self.profile)

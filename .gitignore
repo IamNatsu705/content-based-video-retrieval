@@ -51,6 +51,8 @@ outputs/**
 !outputs/intermediate-results/.gitkeep
 !outputs/search-results/.gitkeep
 !outputs/evaluation/.gitkeep
+# Standalone source exports may contain their own Git repository.
+/outputs/github-ready-*/
 
 # Source report contains student names and student IDs
 /docs/00-source-documents/*.pdf

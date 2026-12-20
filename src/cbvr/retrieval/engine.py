@@ -193,7 +193,7 @@ class CandidateProvider(Protocol):
 
 
 class CandidateRetrievalError(RuntimeError):
-    """A recoverable coarse-index failure that should fall back to exact."""
+    """Candidate retrieval failed; serving must not switch to an exact scan."""
 
 
 def derived_group_vector(query: QueryGroup, profile: GroupProfile) -> np.ndarray:
@@ -464,49 +464,38 @@ class HybridSearchEngine(SearchEngine):
         started = perf_counter()
         query_groups = tuple(group for group in GROUPS if self.query_group_usable(group, query[group]))
         if len(query_groups) < 2 or not (set(query_groups) & MOTION_GROUPS):
-            return super().search(query, k=k, exclude_id=exclude_id)
-        try:
-            selection = self.provider.select(
-                query, query_groups, exclude_id=exclude_id
-            )
-            if selection.positions.size < k:
-                raise CandidateRetrievalError(
-                    "candidate index returned fewer positions than requested Top-K"
-                )
             result = super().search(
-                query,
-                k=k,
-                exclude_id=exclude_id,
-                candidate_positions=selection.positions,
+                query, k=k, exclude_id=exclude_id,
+                candidate_positions=np.empty(0, dtype=np.int64),
             )
-            if len(result["results"]) < k:
-                raise CandidateRetrievalError(
-                    "candidate rerank produced fewer eligible results than Top-K"
-                )
-            total_ms = (perf_counter() - started) * 1000
-            rerank_ms = float(result["ranking_ms"])
             result["mode"] = "hnsw_rerank"
-            result["ranking_ms"] = total_ms
-            result["retrieval_trace"] = {
-                "strategy": "hnsw_rerank",
-                "catalog_size": len(self.catalog.video_ids),
-                "query_groups": list(query_groups),
-                "requested_per_group": selection.requested_per_group,
-                "per_group_candidates": selection.per_group_counts,
-                "candidate_union": int(selection.positions.size),
-                "reranked_candidates": int(selection.positions.size),
-                "candidate_ms": selection.elapsed_ms,
-                "rerank_ms": rerank_ms,
-                "total_ms": total_ms,
-                "fallback_reason": None,
-            }
+            result["retrieval_trace"]["strategy"] = "hnsw_rerank"
+            result["retrieval_trace"]["query_groups"] = list(query_groups)
             return result
-        except CandidateRetrievalError as error:
-            # Availability and exactness are more important than ANN acceleration.
-            result = super().search(query, k=k, exclude_id=exclude_id)
-            result["mode"] = "quality_gated_exact_fallback"
-            result["ranking_ms"] = (perf_counter() - started) * 1000
-            result["retrieval_trace"]["strategy"] = "exact_fallback"
-            result["retrieval_trace"]["fallback_reason"] = str(error)
-            result["retrieval_trace"]["total_ms"] = result["ranking_ms"]
-            return result
+        selection = self.provider.select(query, query_groups, exclude_id=exclude_id)
+        result = super().search(
+            query, k=k, exclude_id=exclude_id,
+            candidate_positions=selection.positions,
+        )
+        total_ms = (perf_counter() - started) * 1000
+        rerank_ms = float(result["ranking_ms"])
+        result["mode"] = "hnsw_rerank"
+        result["ranking_ms"] = total_ms
+        result["shortfall_reason"] = (
+            "fewer eligible candidates in the HNSW union than requested"
+            if len(result["results"]) < k else None
+        )
+        result["retrieval_trace"] = {
+            "strategy": "hnsw_rerank",
+            "catalog_size": len(self.catalog.video_ids),
+            "query_groups": list(query_groups),
+            "requested_per_group": selection.requested_per_group,
+            "per_group_candidates": selection.per_group_counts,
+            "candidate_union": int(selection.positions.size),
+            "reranked_candidates": int(selection.positions.size),
+            "candidate_ms": selection.elapsed_ms,
+            "rerank_ms": rerank_ms,
+            "total_ms": total_ms,
+            "ef_search": getattr(self.provider, "ef_search", None),
+        }
+        return result

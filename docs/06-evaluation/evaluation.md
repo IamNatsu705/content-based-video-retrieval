@@ -2,14 +2,15 @@
 
 ## Kết quả cần đọc trước
 
-| Phép đo | Snapshot 25/11/2026 | Ý nghĩa / giới hạn |
+| Phép đo | Kết quả | Ý nghĩa / giới hạn |
 | --- | --- | --- |
-| P@5 | 80,10% trên 599 query | Chất lượng retrieval thăm dò theo person-fold; query thất bại tính 0 |
-| Đủ Top-5 | 558/599 | 41 query thiếu bằng chứng; không ép trả đủ năm |
+| P@5 và mAP@5 exact | 80,10% và 76,90% trên 599 query | Năm fold tách người; đánh giá công thức chấm điểm, chưa đo HNSW trên từng fold |
+| Đủ Top-5 trong phép exact | 558/599 | 41 query thiếu bằng chứng; không ép trả đủ năm |
 | PostgreSQL round-trip | Đối chiếu 599 query với export | Kiểm chứng lưu/đọc và ranking, không phải phép đo độ đúng nhãn |
-| HNSW so exact, M=50 | Agreement/Recall@5 100% trên tập catalog đã đo | Không bảo đảm cho mọi query mới; p95 khoảng 25,54 ms so với exact 5,93 ms |
+| HNSW so exact, M=50 | Agreement/Recall@5 100% trên active catalog 599 video ngày 26/11/2026 | p95 25,809 ms so với exact 5,441 ms; không suy ra P@5/mAP@5 theo năm fold |
 
-Vì HNSW chậm hơn ở quy mô này, exact vẫn là cấu hình được chọn. Thời gian trên là
+Luồng phục vụ hiện dùng HNSW rồi chấm lại A–F; exact chỉ là bộ đối chiếu ngoại tuyến.
+HNSW chưa nhanh hơn ở quy mô 599 video trong lượt đo hiện hành. Thời gian trên là
 chấm điểm vector/tìm ứng viên, không gồm trích xuất video mới. Xem
 [protocol và bảng HNSW đầy đủ](hybrid-search-evaluation.md).
 

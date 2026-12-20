@@ -22,6 +22,7 @@ function tab(id) {
 document.querySelectorAll('[data-tab]').forEach(button => button.addEventListener('click', () => tab(button.dataset.tab)));
 
 function preview() {
+  $('#preview-note').hidden = true;
   const upload = $('input[name=source]:checked').value === 'upload';
   $('#catalog-fields').hidden = upload; $('#upload-fields').hidden = !upload;
   if (previewURL) { URL.revokeObjectURL(previewURL); previewURL = null; }
@@ -36,6 +37,16 @@ function preview() {
     $('#query-name').textContent = shortName($('#catalog').value);
   }
 }
+
+$('#query-preview').addEventListener('error', () => {
+  const upload = $('input[name=source]:checked').value === 'upload';
+  if (upload && !$('#file').files[0]) return;
+  $('#preview-note').textContent = upload
+    ? 'Trình duyệt không phát được bản xem trước này. Bạn vẫn có thể tìm kiếm và xem ảnh giải mã trong tab Các bước trung gian.'
+    : 'Chưa tải được video xem trước. Hãy thử chọn lại video hoặc kiểm tra kết nối tới máy chủ.';
+  $('#preview-note').hidden = false;
+});
+$('#query-preview').addEventListener('loadeddata', () => { $('#preview-note').hidden = true; });
 document.querySelectorAll('[name=source]').forEach(input => input.addEventListener('change', preview));
 $('#file').addEventListener('change', preview); $('#catalog').addEventListener('change', preview);
 $('#filter').addEventListener('input', () => {
@@ -48,17 +59,21 @@ $('#filter').addEventListener('input', () => {
 function render(data) {
   last = data; visuals = data.visuals || null;
   const trace = data.retrieval_trace || {};
-  const strategy = trace.strategy === 'hnsw_rerank' ? 'HNSW + chấm lại exact' : trace.strategy === 'exact_fallback' ? 'Exact dự phòng' : 'Exact trong RAM';
+  const strategy = 'HNSW + chấm lại A–F';
   $('#export').disabled = false; $('#load-steps').disabled = data.source !== 'stored_features';
   $('#metrics').innerHTML = `<div class="metric"><strong>${data.results.length} / 5</strong><span>video tìm được</span></div><div class="metric"><strong>${data.eligible_candidates}</strong><span>ứng viên đủ dữ liệu</span></div><div class="metric"><strong>${format(data.ranking_ms)} ms</strong><span>${strategy}</span></div><div class="metric"><strong>${trace.reranked_candidates ?? data.reranked_candidates ?? data.catalog_candidates}</strong><span>video chấm chính xác</span></div><div class="metric"><strong>${format(data.extraction_seconds)} s</strong><span>trích query${data.source === 'stored_features' ? ' (đã lưu)' : ''}</span></div>`;
-  $('#result-note').textContent = `Truy vấn: ${shortName(data.query)}. Điểm 0–1 chỉ dùng xếp hạng; support là tỷ lệ dữ liệu chung, không phải độ chính xác.`;
+  if (data.http_seconds != null) $('#metrics').insertAdjacentHTML('beforeend', `<div class="metric"><strong>${format(data.http_seconds)} s</strong><span>toàn bộ yêu cầu HTTP</span></div>`);
+  const prep = data.preprocessing;
+  const normalization = prep ? ` Đầu vào ${format(prep.source_duration_seconds)} s, ${format(prep.source_fps)} FPS → ${prep.processed_frame_count} frame ở 25 FPS, ${prep.processed_width}×${prep.processed_height}; xử lý toàn bộ video.` : '';
+  $('#result-note').textContent = `Truy vấn: ${shortName(data.query)}. Điểm 0–1 chỉ xếp hạng độ gần trong kho, không xác nhận hành động hoặc phát hiện nội dung ngoài KTH. Support là tỷ lệ dữ liệu chung.${normalization}`;
   $('#results').innerHTML = data.results.map((row,index) => `<article class="card"><video controls preload="metadata" src="${media(row.video_id)}" aria-label="Kết quả ${index+1}"></video><div class="meta"><div class="meta-head"><span class="rank">TOP ${index+1}</span><strong>${row.similarity.toFixed(4)}</strong></div><p class="name">${esc(shortName(row.video_id))}</p><div class="bar"><i style="width:${row.similarity*100}%"></i></div><p class="score">Dữ liệu chung ${(row.support*100).toFixed(1)}% · ${row.groups.map(g=>g.toUpperCase()).join(' · ')}</p><button class="secondary" data-result="${index}">Giải thích điểm số</button></div></article>`).join('') || `<div class="empty"><h3>Chưa đủ dữ liệu để xếp hạng</h3><p>${esc(reasons[data.reason] || data.reason)}</p><p>Xem các bước trung gian để kiểm tra vùng người và quan sát hợp lệ.</p></div>`;
   document.querySelectorAll('[data-result]').forEach(button => button.addEventListener('click', () => {$('#compare').value=button.dataset.result; renderScore();tab('features-panel');}));
-  $('#status').textContent = `${reasons[data.reason] || data.reason} ${data.results.length < 5 ? 'Không tự giảm ngưỡng để lấy đủ 5 kết quả.' : ''}`;
+  $('#status').textContent = `${reasons[data.reason] || data.reason} ${data.reason !== 'insufficient_features' && data.results.length < 5 ? (data.shortfall_reason ? 'Hợp ứng viên HNSW có ít hơn 5 video đạt ngưỡng chất lượng.' : 'Không tự giảm ngưỡng để lấy đủ 5 kết quả.') : ''}`;
   $('#features').innerHTML = data.explanation.groups.map(g => `<details><summary>${esc(g.title)} <span class="hint">— ${g.valid_dimensions}/${g.dimension} chiều có phép đo</span></summary><p class="${g.usable ? 'hint' : 'warning'}">${g.usable ? 'Nhóm đủ điều kiện so sánh.' : 'Nhóm bị loại: chưa đủ quan sát, tỷ lệ hoặc số chiều hợp lệ.'}</p><p class="hint">${g.observations} quan sát · ${(g.observation_ratio*100).toFixed(1)}% · trọng số ${g.weight}. Chiều active chỉ được so sánh khi cả nhóm và phần giao với ứng viên đều đạt ngưỡng.</p><div class="table-wrap"><table><thead><tr><th>Chiều</th><th>Giá trị gốc</th><th>Hợp lệ</th><th>Mean kho</th><th>Std kho</th><th>z query</th></tr></thead><tbody>${g.fields.map(f=>`<tr><td>${esc(f.name)}</td><td>${format(f.value)}</td><td>${f.valid ? (f.active ? 'Có · chiều active' : 'Có · loại hằng/ít mẫu') : 'Thiếu'}</td><td>${format(f.mean)}</td><td>${format(f.scale)}</td><td>${format(f.z)}</td></tr>`).join('')}</tbody></table></div></details>`).join('');
   $('#compare').replaceChildren(...data.results.map((row,index)=>new Option(`#${index+1} · ${shortName(row.video_id)}`,index)));
   renderScore(); $('#visuals').innerHTML=''; $('#temporal').innerHTML=''; $('#visual-controls').hidden=true;
-  const candidateStep = trace.strategy === 'hnsw_rerank' ? `HNSW lấy ${trace.candidate_union} ứng viên từ A–F trong ${format(trace.candidate_ms)} ms; công thức mask-aware chấm lại ${trace.reranked_candidates} video trong ${format(trace.rerank_ms)} ms.` : trace.strategy === 'exact_fallback' ? `Hệ thống quay về exact: ${trace.fallback_reason || 'chỉ mục không sẵn sàng'}.` : `Exact quét ${trace.reranked_candidates ?? data.catalog_candidates} video trong RAM; không bỏ sót ứng viên.`;
+  const counts = Object.entries(trace.per_group_candidates || {}).map(([g, count]) => `${g.toUpperCase()}: ${count}`).join(', ');
+  const candidateStep = data.reason === 'insufficient_features' ? 'Query không đủ nhóm đặc trưng để tìm kiếm.' : `HNSW lấy ${trace.candidate_union} ứng viên sau khi hợp ID (${counts}) trong ${format(trace.candidate_ms)} ms; công thức A–F chấm lại ${trace.reranked_candidates} video trong ${format(trace.rerank_ms)} ms. ef_search=${trace.ef_search}.`;
   $('#steps-status').textContent = candidateStep + ' ' + (data.source === 'stored_features' ? 'Bấm “Xem ảnh trung gian” để trích lại riêng cho minh họa và kiểm tra khớp dữ liệu kho.' : 'Ảnh lấy từ chính lần trích query vừa dùng để tìm kiếm.');
   if (visuals) renderVisuals();
 }
@@ -108,7 +123,7 @@ $('#search').addEventListener('click',async()=>{
   generation++;$('#search').disabled=true;$('#load-steps').disabled=true;$('#export').disabled=true;
   $('#status').textContent=upload?'Đang tải, trích A–F và tạo ảnh trung gian…':'Đang so sánh đặc trưng với kho…';
   tab('results-panel');
-  try{const data=upload?await api('/api/search/upload?filename='+encodeURIComponent(file.name),{method:'POST',headers:{'Content-Type':'video/mp4'},body:file}):await api('/api/search/catalog?video_id='+encodeURIComponent($('#catalog').value));render(data);}
+  try{const started=performance.now();const data=upload?await api('/api/search/upload?filename='+encodeURIComponent(file.name),{method:'POST',headers:{'Content-Type':'video/mp4'},body:file}):await api('/api/search/catalog?video_id='+encodeURIComponent($('#catalog').value));data.http_seconds=(performance.now()-started)/1000;render(data);}
   catch(error){$('#status').textContent='Lỗi: '+error.message;$('#result-note').textContent='Tìm kiếm mới thất bại. Kết quả còn hiển thị (nếu có) thuộc truy vấn trước.';}
   finally{$('#search').disabled=false;}
 });

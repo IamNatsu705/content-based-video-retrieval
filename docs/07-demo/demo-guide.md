@@ -101,6 +101,15 @@ tệp MP4 mới. Các endpoint chính:
 Upload giới hạn 128 MiB và tệp tạm luôn được xóa sau truy vấn. API không dùng tên tệp,
 nhãn hành động hay person ID để tạo vector, chuẩn hóa hoặc xếp hạng.
 
+MP4 mới không cần đúng 25 FPS: bộ thích nghi lấy mẫu theo thời gian về 25 Hz,
+thu nhỏ giữ tỷ lệ trong 160 × 120 và xử lý toàn bộ thời lượng. API/CLI trả
+`preprocessing` (FPS, thời lượng, số frame, kích thước trước/sau); API trả thêm
+`timings` cho nhận file, chờ lượt, giải mã, trích và tìm kiếm. Giao diện đo thời gian
+HTTP riêng, gồm cả nhận JSON/ảnh. Clip quá ngắn có thể báo `insufficient_features`.
+Xem [nguồn video và lệnh tạo chín kịch bản](../06-evaluation/query-scenarios.md)
+để demo 10/23,976/30 FPS, 0,4–23 giây và nội dung ngoài KTH. Video ngoài KTH vẫn
+có thể có S cao; hệ thống chưa có bộ từ chối theo ngữ nghĩa.
+
 Giao diện gồm bốn tab. Sau khi tìm, mở “Các bước trung gian” và bấm “Xem ảnh trung
 gian” đối với query trong kho. Với upload, ảnh có sẵn từ lần trích query. Tab
 “Đặc trưng & điểm số” hiển thị giá trị gốc, validity, mean/std, z-score, nhóm đủ
@@ -126,17 +135,21 @@ tìm lại bản gốc ở hạng 1 với similarity 1,0.
 
 Smoke còn kiểm tra ca `person16_boxing_d2.mp4` bị từ chối do chỉ có 14 quan sát,
 sáu mốc ảnh của mỗi ca và vector/mask trích lại khớp DB. JSON/PNG nằm trong
-`outputs/evaluation/postgres-runtime-smoke/`. Đây không thay thế kiểm tra giao diện trực
-tiếp bằng trình duyệt; phần đó còn chưa nghiệm thu do giới hạn công cụ Windows.
+`outputs/evaluation/postgres-runtime-smoke/`. Ngày 26/11/2026, giao diện cũng đã được
+kiểm thử trực tiếp trên Chrome ở cửa sổ desktop: tra cứu trong kho và MP4 tải lên,
+Top-5, giải thích điểm, hai mốc ảnh, thông báo thiếu quan sát, phát WebM, điều khiển
+bằng Tab/Enter và tải JSON. Bản xem trước của các MP4 thử chuẩn tải lên không phát
+trong Chrome; có thể tiếp tục tra cứu và xem ảnh giải mã ở tab trung gian.
 
 ## 7. Giới hạn vận hành
 
-- Reader hiện kiểm tra 25 FPS theo hợp đồng KTH; độ dài video được phép thay đổi.
+- Reader xây kho kiểm tra 25 FPS theo hợp đồng KTH; query được lấy mẫu về 25 Hz,
+  giữ toàn thời lượng. Chưa kiểm chứng FPS biến thiên theo timestamp từng frame.
 - Hệ thống chưa được hiệu chỉnh để từ chối video ngoài miền KTH; Top-5 chỉ là gần nhất
   trong kho, không bảo đảm nội dung thực sự thuộc một trong sáu hành động.
-- Exact scan được chọn vì kho chỉ có 599 video và validity mask thay đổi theo từng cặp.
-  Sáu chỉ mục HNSW đã có trong migration 002, nhưng chỉ kích hoạt sau benchmark
-  recall/độ trễ. CLI vẫn là exact baseline; API đọc cấu hình khi nạp snapshot.
+- Sáu chỉ mục HNSW lấy ứng viên; API và CLI hợp ID rồi chấm lại bằng vector gốc,
+  mask và quality gate. Exact chỉ dùng để đối chiếu ngoại tuyến. Kho 599 video
+  chưa cho thấy lợi thế tốc độ của HNSW; cần đo lại trên catalog mới.
 - API cache snapshot; sau khi nhập lại phải restart. Chưa tự đồng bộ cache nhiều worker.
 - Docker PostgreSQL và API Python trên host đã được kiểm tra; đọc báo cáo để biết
   phạm vi kiểm thử container API và giới hạn triển khai công khai.

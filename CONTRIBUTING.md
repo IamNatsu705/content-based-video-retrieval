@@ -63,11 +63,15 @@ git diff --cached --stat
 python scripts/check_repository.py
 git ls-files -- docs/00-source-documents/bao-cao-csdldpt.pdf
 git log --all --oneline -- docs/00-source-documents/bao-cao-csdldpt.pdf
+python scripts/check_repository.py --history-ref HEAD
 ```
 
 Lệnh `git ls-files` của PDF phải không có kết quả. Nếu `git log` vẫn có commit,
 PDF còn trong lịch sử: **chưa nên công khai repository**. Bỏ theo dõi không xóa
-lịch sử. Nhóm cần quyết định tạo repo công khai mới từ bản source sạch hoặc làm
+lịch sử. Tùy chọn `--history-ref HEAD` kiểm tra tên file trong lịch sử nhánh hiện tại
+theo quy tắc ignore hiện hành; không quét nội dung secret hay toàn bộ nhánh/tag.
+Trước khi public repository hiện có, cần kiểm tra cả các nhánh/tag còn được giữ.
+Nhóm cần quyết định tạo repo công khai mới từ bản source sạch hoặc làm
 sạch lịch sử có phối hợp/backup. Không tự force-push lịch sử đang dùng chung.
 
 Kiểm tra phần stage trước khi commit, đặc biệt `.env`, khóa, dump DB, video, ZIP,

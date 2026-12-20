@@ -1,18 +1,19 @@
-# Tìm kiếm chính xác và tăng tốc bằng dữ liệu chuẩn bị sẵn
+# Tìm kiếm HNSW và xếp hạng lại theo A–F
 
-Runtime dùng sáu ma trận A–F trong RAM để chấm **mọi ứng viên đủ điều kiện**, rồi
-sắp giảm dần điểm tương đồng. Tối ưu được chọn là nạp, chuẩn hóa và chọn cột một lần;
-không thay công thức để đổi lấy tốc độ. Đây là exact search đối với công thức và
-điều kiện chất lượng đã định nghĩa, không có nghĩa kết quả luôn cùng hành động.
+Runtime dùng sáu chỉ mục HNSW để lấy tối đa `M=50` ứng viên mỗi nhóm đủ dùng,
+hợp ID rồi chấm lại vector gốc bằng công thức và quality gate dưới đây. Exact
+quét toàn kho chỉ dùng làm bộ đối chiếu ngoại tuyến.
 
 ## Quy trình và lý do từng bước
 
 | Bước | Đầu vào → đầu ra | Lý do |
 | --- | --- | --- |
 | Chuẩn bị kho | PostgreSQL snapshot → ma trận gốc, mask, profile → z-score/cột active lưu RAM | Tránh lặp I/O và phép biến đổi không phụ thuộc query |
-| Nhận query | File MP4 → A–F + mask + quality; hoặc ID → vector đã lưu | File mới chạy đúng extractor; catalog không cần trích lại để tìm kiếm |
+| Nhận query | File MP4 → lấy mẫu toàn thời lượng ở 25 Hz, thu nhỏ giữ tỷ lệ → A–F + mask + quality; hoặc ID → vector đã lưu | File mới thích nghi FPS/kích thước rồi chạy đúng extractor; catalog không cần trích lại để tìm kiếm |
 | Kiểm tra quan sát | Quality → nhóm đủ dùng | Đo quá ít không đủ chứng cứ; missing không phải chuyển động bằng 0 |
 | Chuẩn hóa query | x, mean, std của kho → z | Đưa các đơn vị về thang so sánh chung; không fit trên query |
+| Lấy ứng viên | Sáu HNSW theo active catalog → tối đa 6M lượt ID nếu cả sáu nhóm đủ dùng | Mỗi nhóm A–F đề xuất ứng viên độc lập |
+| Hợp ID | Ứng viên từng nhóm → tập ID duy nhất | Không chấm một video nhiều lần |
 | So sánh theo nhóm | z query, z kho và mask giao → d từng nhóm | Chỉ so dữ liệu thực sự quan sát được ở cả hai video |
 | Kiểm tra support | Các chiều và nhóm chung → ứng viên đủ điều kiện | Hạn chế điểm cao chỉ vì so được một phần rất nhỏ |
 | Kết hợp và sắp xếp | d → điểm nhóm → điểm tổng → tối đa 5 video | Giải thích đóng góp từng nhóm và kiểm tra lại phép tính |
@@ -61,9 +62,8 @@ chỉ gồm nhóm so được; nhóm thiếu không được coi là khoảng c�
 sáu nhóm, ứng viên chỉ thiếu D nhưng các chiều khác đầy đủ có support=0,76; chỉ
 còn B thì support=0,32 và bị loại.
 
-Tất cả kết quả đều qua cùng điều kiện; không còn nhánh ưu tiên đủ nhóm rồi mới
-fallback theo K. Tăng K không thay đổi tập hợp ứng viên đủ điều kiện. `mode` là
-`quality_gated_exact`. Sắp ổn định theo S giảm dần; khi hòa điểm giữ thứ tự catalog.
+Tất cả kết quả đều qua cùng điều kiện. Tăng K không thay đổi tập hợp ứng viên đủ
+điều kiện. `mode` phục vụ là `hnsw_rerank`. Sắp ổn định theo S giảm dần; khi hòa điểm giữ thứ tự catalog.
 ID chỉ dùng lookup, loại chính query, trả kết quả; không cộng điểm theo tên/nhãn.
 
 Các ngưỡng hiện được cố định trong `engine.py`; trường thresholds trong profile
@@ -79,19 +79,27 @@ do và cho xem ảnh trung gian. Các ngưỡng là quy ước vận hành, chư
 | Phương án | Quyết định | Căn cứ |
 | --- | --- | --- |
 | Trích lại toàn kho mỗi query | Loại | Đặc trưng kho không đổi, lặp decode/flow là công việc dư thừa |
-| Nạp một lần, exact NumPy theo lô | Chọn | Đơn giản, giữ kiểm tra mask, phù hợp 599 video |
+| Nạp một lần, exact NumPy theo lô | Đối chiếu ngoại tuyến | Giữ kiểm tra mask và đo Recall@5 của HNSW |
 | Tạo lại các cột active mỗi query | Baseline đã chạy | Cùng công thức nhưng còn lặp sao chép/chọn cột |
 | Cache cột active liên tục trong RAM | Chọn sau đo đối chiếu | Top-5 giống nhau 1.797 lượt; số đo PostgreSQL mới ở báo cáo kiểm chứng |
 | Lọc theo nhãn hành động trước | Loại | Nhãn query mới chưa biết, làm sai bài toán tìm bằng nội dung |
-| Sáu HNSW A–F rồi tính lại điểm | Đã triển khai, chưa kích hoạt ở catalog hiện tại | `M=50` giữ 100% Top-5 nhưng p95 chậm hơn exact ở 599 video |
+| Sáu HNSW A–F rồi tính lại điểm | Luồng phục vụ | `M=50` giữ 100% Top-5 trên tập query 599 video đã đo |
 
 Migration 002 tạo sáu HNSW riêng cho A16, B120, C24, D84, E48 và F32. Mỗi nhóm
 query đủ chất lượng lấy `M` láng giềng; hệ thống hợp các ID rồi dùng lại nguyên
 công thức mask-aware phía trên để xếp Top-5. ANN chỉ đề xuất ứng viên, không thay
-vector/mask float64 có thẩm quyền. Nếu index lỗi hoặc không đủ năm kết quả hợp lệ,
-hệ thống tự quay về exact.
+vector/mask float64 có thẩm quyền. Nếu chỉ mục trả thiếu hàng so với số ứng viên
+có thể lấy, runtime báo lỗi. Nếu sau khi chấm lại có dưới năm video đạt ngưỡng,
+runtime trả đúng số đó và nêu lý do; không lấy thêm kết quả dưới ngưỡng.
 
-Benchmark toàn bộ 599 truy vấn cho `M={20,50,100,200}`, `ef_search=200`:
+Vector ANN float32 của mỗi nhóm có giá trị `z[g,j]` ở chiều active và hợp lệ;
+chiều thiếu hoặc inactive được điền 0. Chỉ nhóm qua quality gate mới được lập
+chỉ mục. HNSW dùng khoảng cách Euclid L2 trên vector này, khác `d_g` ở trên
+vì `d_g` chỉ dùng chiều hợp lệ chung và chia cho số chiều đó. Vì vậy Top 50 của
+chỉ mục không bảo đảm chứa Top 5 cuối; phải đo Recall@5 bằng exact ngoại tuyến.
+
+Lượt hiệu chỉnh lịch sử trên 599 truy vấn cho `M={20,50,100,200}`,
+`ef_search=200` (có thể quét tuần tự một nhóm):
 
 | M | Top-5 giống exact | Recall@5 trên 558 query có kết quả | p95 exact | p95 hybrid |
 | ---: | ---: | ---: | ---: | ---: |
@@ -100,18 +108,21 @@ Benchmark toàn bộ 599 truy vấn cho `M={20,50,100,200}`, `ef_search=200`:
 | 100 | 100% | 100% | 6,032 ms | 26,370 ms |
 | 200 | 100% | 100% | 6,802 ms | 32,385 ms |
 
-Vì vậy `search_runtime_config.strategy` vẫn là `exact`. Đây là quyết định theo
-số đo, không phải giả định HNSW luôn nhanh hơn. Khi catalog tăng, chạy lại
-`scripts/calibrate_hybrid_search.py --activate`; chỉ bật khi Top-5 giống 100% và
-p95 hybrid thấp hơn exact ít nhất 10%. Kết quả chi tiết nằm trong
+Lượt đo cấu hình phục vụ ngày 26/11/2026 xác nhận cả sáu chỉ mục HNSW được dùng:
+`M=50`, `ef_search=200`, Top-5 agreement và Recall@5 đều 100% trên các truy vấn
+catalog đã đo, p95 HNSW **25,809 ms** so với exact ngoại tuyến **5,441 ms**.
+Đây không phải P@5/mAP@5 trên năm fold tách người. HNSW chưa nhanh hơn exact ở
+599 video. Với mỗi catalog mới cần chạy lại
+`scripts/calibrate_hybrid_search.py` để đo Top-5 agreement, Recall@5 và toàn bộ
+thời gian lấy ứng viên, hợp ID, đọc dữ liệu và chấm lại. Có thể lưu `M` và
+`ef_search` của một mức đã đo bằng `--persist-limit M`. Kết quả cũ nằm trong
 `outputs/evaluation/hybrid-search-calibration-20261125.json`.
 
-Độ phức tạp phần tính khoảng cách vẫn O(N×D), D tối đa 324; sắp xếp O(N log N).
-Cache giảm công việc lặp, không biến thuật toán thành tìm kiếm dưới tuyến tính.
-Với 599 hàng, giữ sắp xếp đầy đủ dễ hiểu, ổn định và nhanh hơn chi phí sáu lần đi
-qua PostgreSQL. Khi có hàng nghìn video, phép hiệu chỉnh sẽ tìm điểm chuyển dựa
-trên dữ liệu thay vì dùng một ngưỡng số lượng tùy ý.
+Phần chấm lại tính trên số ID trong hợp ứng viên; có tối đa `6M` lượt ID trước khi loại trùng nếu cả sáu nhóm đều được tìm.
+Kết quả 100% khớp Top-5 ở catalog 599 video không bảo đảm cho query hoặc catalog
+mới; HNSW có thể bỏ sót ứng viên mà exact ngoại tuyến tìm được.
 
-Benchmark chỉ đo xếp hạng RAM, không gồm đọc/trích video, HTTP hoặc vẽ ảnh.
-Không dùng mốc 1,33 ms để quảng cáo thời gian upload end-to-end.
+Số đo hiệu chỉnh HNSW gồm lấy ứng viên, hợp ID và chấm lại, không gồm đọc/trích
+video, HTTP hoặc vẽ ảnh. Không dùng mốc xếp hạng RAM riêng để quảng cáo thời gian
+upload end-to-end.
 Lệnh tái lập và kết quả hiện hành ở [báo cáo PostgreSQL](../06-evaluation/postgres-validation.md).

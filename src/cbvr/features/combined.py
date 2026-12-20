@@ -7,7 +7,7 @@ only avoids decoding the video six times and exposes a stable runtime record.
 
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
 from time import perf_counter
 from typing import Final
@@ -21,6 +21,7 @@ from .feature_d import FEATURE_D_NAMES, extract_feature_d
 from .feature_e import FEATURE_E_NAMES, extract_feature_e
 from .feature_f import FEATURE_F_NAMES, extract_feature_f
 from ..preprocessing.video_reader import GrayVideo, load_gray_video
+from ..preprocessing.query_video import load_query_video
 
 
 GROUPS: Final[tuple[str, ...]] = ("a", "b", "c", "d", "e", "f")
@@ -145,6 +146,8 @@ class CombinedFeatures:
     height: int
     width: int
     elapsed_seconds: float
+    preprocessing: dict[str, object] = field(default_factory=dict)
+    decode_seconds: float = 0.0
 
     def __post_init__(self) -> None:
         if tuple(self.groups) != GROUPS:
@@ -161,6 +164,8 @@ class CombinedFeatures:
             },
             "groups": {group: value.to_dict() for group, value in self.groups.items()},
             "elapsed_seconds": self.elapsed_seconds,
+            "decode_seconds": self.decode_seconds,
+            "preprocessing": self.preprocessing,
         }
 
 
@@ -196,6 +201,7 @@ def extract_all(video: GrayVideo, *, observer=None) -> CombinedFeatures:
         height=int(video.frames.shape[1]),
         width=int(video.frames.shape[2]),
         elapsed_seconds=perf_counter() - started,
+        preprocessing=video.preprocessing,
     )
 
 
@@ -203,3 +209,11 @@ def extract_all_from_path(video_path: str | Path, *, observer=None) -> CombinedF
     """Decode one file and extract all groups; the path is never used numerically."""
 
     return extract_all(load_gray_video(video_path), observer=observer)
+
+
+def extract_query_from_path(video_path: str | Path, *, observer=None) -> CombinedFeatures:
+    """Adapt a new query without changing the catalog extractor or A--F formulas."""
+    started = perf_counter()
+    video = load_query_video(video_path)
+    decode_seconds = perf_counter() - started
+    return replace(extract_all(video, observer=observer), decode_seconds=decode_seconds)

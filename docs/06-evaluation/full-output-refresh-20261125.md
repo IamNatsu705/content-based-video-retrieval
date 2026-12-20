@@ -6,6 +6,9 @@ Toàn bộ sáu nhóm A–F được trích lại từ 599 video trong `data/raw
 phiên bản mới. Chỉ sau khi kiểm tra đầy đủ, các JSONL và log mới được sao chép sang
 `outputs/extracted-features/` và `outputs/intermediate-results/feature-*/extraction-all.log`.
 Bộ cũ được giữ tại `outputs/extracted-features-archive-before-20261125/`.
+Đợt dọn ngày 17/12/2026 đã xóa bản sao `outputs/extracted-features-rerun-20261125/`
+sau khi xác nhận cả sáu JSONL giống từng byte với bộ hiện hành và sáu log trích xuất
+giống bản trong `outputs/intermediate-results/feature-*/extraction-all.log`.
 
 Việc tạo thư mục phiên bản trước khi cập nhật canonical tránh trạng thái A đã mới nhưng B–F
 vẫn cũ nếu tiến trình bị dừng giữa chừng.

@@ -78,3 +78,115 @@ Sau mỗi lần thay `video_reader.py`, `person_region.py`, `motion_flow.py` ho�
 
 `outputs/` bị Git bỏ qua vì các file này có thể tái sinh. Khi nộp báo cáo, sao chép đúng bộ
 minh chứng đã dùng hoặc đóng gói kèm `manifest.json`; không chỉ chụp ảnh màn hình rời rạc.
+
+## 6. Chạy riêng từng module để debug
+
+Các bước dưới đây chỉ đọc video và ghi sản phẩm vào `outputs/debug/`; không cần
+khởi động API hay PostgreSQL. Chạy từ thư mục gốc dự án bằng Python của `.venv`.
+
+| Module | Hàm chính | Đầu ra cần quan sát |
+| --- | --- | --- |
+| Đọc video kho | `video_reader.load_gray_video` | `GrayVideo`: frame xám `(T,H,W)`, FPS; reader kho kiểm tra 25 FPS |
+| Thích nghi MP4 mới | `query_video.load_query_video` | Frame xám lấy mẫu 25 Hz, giữ tỷ lệ và toàn thời lượng; metadata trước/sau |
+| Ước lượng vùng người | `person_region.estimate_person_regions` | `masks (T,H,W)`, `boxes (T,4)` theo `(x,y,w,h)`, `valid (T,)` |
+| Chuyển động ảnh | `motion_flow.calculate_dense_flow` | Flow `(H,W,2)` cho một cặp frame; hai thành phần dịch chuyển theo ảnh |
+| Trích đặc trưng | `feature_a` đến `feature_f` | Vector A16/B120/C24/D84/E48/F32, quality và diagnostics riêng từng nhóm |
+| Điều phối A–F | `combined.extract_all` hoặc `extract_query_from_path` | Sáu vector, validity mask, tên từng chiều, quality và thông tin input |
+
+Các script nhóm A–F là điểm chạy độc lập. Chúng vẫn gọi những bước tiền xử lý
+cần thiết bên trong; không phải bỏ qua các phụ thuộc đầu vào của nhóm. Chạy trực
+tiếp file định nghĩa như `src/cbvr/features/feature_e.py` không tự trích video.
+
+### Chạy riêng nhóm E và xem ảnh
+
+```powershell
+$env:PYTHONPATH = "src"
+.\.venv\Scripts\python.exe scripts/extract_feature_e.py `
+  data/raw/boxing/person01_boxing_d1.mp4 `
+  --output outputs/debug/feature-e/record.jsonl `
+  --log-file outputs/debug/feature-e/extraction.log `
+  --visualization-dir outputs/debug/feature-e/images `
+  --max-visualizations 1
+```
+
+Mở `record.jsonl` để xem 48 giá trị, `named_values` và `quality`; mở PNG dưới
+`images/boxing/` để xem vùng người, ảnh chuẩn hóa 32×32 và histogram mức xám.
+Đổi tên script và thư mục `feature-e` thành `feature-a` … `feature-f` để chạy nhóm khác.
+Các lệnh này ghi đè output được chỉ định khi chạy lại.
+
+CLI từng nhóm dùng reader kho **25 FPS**. Với MP4 mới cần thích nghi FPS/kích thước,
+dùng luồng query tổng hợp:
+
+```powershell
+.\.venv\Scripts\python.exe scripts/extract_features.py `
+  data/raw/boxing/person01_boxing_d1.mp4 `
+  --output outputs/debug/combined.json
+```
+
+JSON tổng hợp có `groups.a` … `groups.f`, mỗi nhóm gồm `vector`, `valid`,
+`named_values` và `quality`. Có thể thay đường dẫn trên bằng MP4 mới.
+
+### Gọi riêng các bước tiền xử lý
+
+Trong Python, sau khi đặt `PYTHONPATH=src`, có thể gọi từng hàm mà không chạy tìm kiếm:
+
+```python
+from cbvr.preprocessing.query_video import load_query_video
+from cbvr.preprocessing.person_region import estimate_person_regions
+from cbvr.preprocessing.motion_flow import FarnebackConfig, calculate_dense_flow
+
+video = load_query_video("data/raw/boxing/person01_boxing_d1.mp4")
+print(video.frames.shape, video.frames.dtype, video.fps)
+
+regions = estimate_person_regions(video.frames)
+print(regions.masks.shape, regions.boxes.shape, regions.valid.sum())
+
+flow = calculate_dense_flow(video.frames[0], video.frames[1], FarnebackConfig())
+print(flow.shape, flow.dtype)
+```
+
+Flow ở đây là dịch chuyển ảnh thô, đơn vị pixel/frame đã lấy mẫu. Các nhóm chuyển
+động còn dùng ước lượng thân/nền và chuẩn hóa riêng; flow không phải vận tốc vật lý.
+
+### Chạy cả sáu nhóm trên hai ca
+
+```powershell
+.\.venv\Scripts\python.exe scripts/generate_intermediate_evidence.py `
+  --output outputs/debug/video-modules/features
+```
+
+Lệnh này chạy sáu CLI riêng cho mỗi ca, tạo 12 PNG cùng JSONL/log và manifest.
+`validity` của một chiều và điều kiện đủ chất lượng của cả nhóm là hai việc khác
+nhau: một nhóm có thể tính được nhiều giá trị nhưng vẫn thiếu quan sát để tìm kiếm.
+
+### Kết quả chạy debug ngày 19/12/2026
+
+Bộ đã chạy được lưu cục bộ tại `outputs/debug/video-modules-20261219/`:
+
+- `preprocessing/summary.json`: kích thước và thống kê đầu ra từng bước;
+- `preprocessing/01-gray.png`, `02-regions.png`, `03-flow.png`: ảnh kiểm tra;
+- `preprocessing/arrays.npz`: frame xám, mask, box, cờ hợp lệ và flow của cặp frame 57–58;
+- `combined.json`: sáu vector/mask/quality qua CLI tổng hợp;
+- `features/success/` và `features/low-coverage/`: kết quả sáu CLI độc lập trên hai ca;
+- `verification.json`: đối chiếu từng vector và validity mask giữa CLI riêng và tổng hợp.
+
+Ca bình thường có 115 frame xám `(115,120,160)`, 25 FPS; vùng người hợp lệ 115/115
+frame, box `(115,4)` và flow một cặp `(120,160,2)`. Sáu vector và validity mask
+từ CLI riêng **khớp từng phần tử** với CLI tổng hợp trên video này. Nhóm D có
+71/84 chiều hợp lệ; các nhóm còn lại đủ chiều hợp lệ. Ca thiếu dữ liệu có 14
+quan sát hợp lệ mỗi nhóm, tỷ lệ khoảng 11%, không đạt ngưỡng tìm kiếm.
+
+### Dừng từng dòng trong debugger
+
+Để debug E bằng debugger có sẵn của Python, thêm `-m pdb` trước tên script:
+
+```powershell
+.\.venv\Scripts\python.exe -m pdb scripts/extract_feature_e.py `
+  data/raw/boxing/person01_boxing_d1.mp4 `
+  --output outputs/debug/feature-e-pdb/record.jsonl
+```
+
+Dùng `n` để sang dòng, `s` để đi vào hàm, `p ten_bien` để xem giá trị, `c` để chạy
+tiếp và `q` để thoát. Trong IDE, chạy/debug script wrapper với cùng tham số và
+đặt breakpoint tại `load_query_video`, `estimate_person_regions`,
+`calculate_dense_flow` hoặc `extract_feature_e`, tùy luồng đang kiểm tra.

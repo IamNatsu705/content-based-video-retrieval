@@ -21,8 +21,8 @@ def run(base_url, output, allow_numeric_drift=False):
     health = get('/health')
     assert health['status'] == 'ok', health
     assert health['backend'] == 'postgresql', health
-    assert health['schema_version'] >= 2, health
-    assert health['search']['strategy'] in ('exact', 'hnsw_rerank'), health
+    assert health['schema_version'] >= 3, health
+    assert health['search']['strategy'] == 'hnsw_rerank', health
     assert get('/api/videos')['count'] == health['videos']
     for route, expected in [('/', 'Các bước trung gian'.encode('utf-8')),
                             ('/app.js', b'function renderVisuals'),
@@ -34,9 +34,7 @@ def run(base_url, output, allow_numeric_drift=False):
     failure = 'data/raw/boxing/person16_boxing_d2.mp4'
     for name, key in [('success', success), ('low-coverage', failure)]:
         result = get('/api/search/catalog', video_id=key)
-        assert result['retrieval_trace']['strategy'] in (
-            'exact', 'hnsw_rerank', 'exact_fallback'
-        )
+        assert result['retrieval_trace']['strategy'] == 'hnsw_rerank'
         assert result['retrieval_trace']['reranked_candidates'] >= len(result['results'])
         if name == 'success':
             assert len(result['results']) == 5

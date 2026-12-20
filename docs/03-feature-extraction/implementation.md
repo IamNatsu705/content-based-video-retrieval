@@ -21,9 +21,12 @@ mã hóa ID vào vector.
 Phải lưu riêng các cờ hợp lệ/tỷ lệ quan sát cho A–F, đặc biệt tương quan C,
 các hệ số độ trễ và đỉnh D, các ô F; số 0 điền cho phép đo thiếu không được
 diễn giải là chuyển động bằng 0. Giữ quy ước 25 FPS hoặc xử lý nhịp lấy mẫu
-khi đầu vào khác FPS trước khi so sánh. Hiện reader từ chối FPS khác 25.
-Sáu nhóm có CLI độc lập; `features/combined.py` đã tích hợp trích query, dùng chung
-frame, vùng người và flow. `scripts/build_index.py` nhập sáu export vào PostgreSQL.
+khi đầu vào khác FPS trước khi so sánh. Reader xây kho vẫn kiểm tra 25 FPS;
+`preprocessing/query_video.py` lấy mẫu MP4 truy vấn mới về 25 Hz, thu nhỏ giữ tỷ lệ
+và giữ toàn bộ thời lượng. Xem [thử nghiệm đầu vào mới](../06-evaluation/query-scenarios.md).
+Sáu nhóm có CLI độc lập; `features/combined.py` tích hợp trích query và giải mã
+một lần. Các extractor vẫn tính lại một phần vùng người/flow riêng; chưa có cache
+tiền xử lý chung cho cả sáu nhóm. `scripts/build_index.py` nhập sáu export vào PostgreSQL.
 
 ## Cách đọc phần 03 và các sai khác đã biết
 

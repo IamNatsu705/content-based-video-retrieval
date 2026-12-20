@@ -2,7 +2,7 @@
 
 > **Thiết kế đích, chưa triển khai đầy đủ.** Các bảng trong phần 2 không phải danh
 > sách bảng hiện có. Xem [schema runtime bảy bảng](database-design.md) và migration
-> 001/002 để viết SQL cho bản hiện tại. HNSW đã có; phân rã BCNF còn cần migration riêng.
+> 001/002/003 để viết SQL cho bản hiện tại. HNSW đã có; phân rã BCNF còn cần migration riêng.
 
 Đây là thiết kế đích dễ mở rộng, giữ đúng phạm vi đề bài: video ngắn, sáu nhóm
 đặc trưng A--F, nhận một video mới và trả Top-5. Nhãn hành động chỉ dùng để đánh
@@ -208,15 +208,15 @@ WHERE group_code = 'b';
 ```
 
 Runtime hiện chỉ giữ vector dẫn xuất của catalog active nên index không bị snapshot
-cũ làm tăng kích thước. Snapshot vector/mask gốc vẫn được giữ để rollback; catalog
-cũ không có ANN sẽ chạy exact an toàn.
+cũ làm tăng kích thước. Snapshot vector/mask gốc vẫn được giữ để phục hồi;
+muốn phục vụ lại catalog cũ phải dựng lại vector ANN của catalog đó.
 
-### `search_runtime_config`: quyết định đã được đo
+### `search_runtime_config`: tham số và số đo
 
-Mỗi catalog có tối đa một hàng lưu `strategy`, `candidate_limit`, `ef_search`, số
+Mỗi catalog có tối đa một hàng lưu `candidate_limit`, `ef_search`, số
 query đánh giá, Top-5 agreement, Recall@5 và p95 exact/hybrid. Khóa `catalog_id`
-xác định toàn bộ cấu hình đã chọn; các thử nghiệm không được chọn nằm trong artifact
-JSON chứ không lặp thành nhiều cột. Catalog mới mặc định `exact`.
+xác định toàn bộ cấu hình; các thử nghiệm khác nằm trong artifact
+JSON chứ không lặp thành nhiều cột. Catalog mới mặc định `M=50`, `ef_search=200`.
 
 ## 3. Kiểm tra BCNF
 
@@ -232,7 +232,7 @@ JSON chứ không lặp thành nhiều cột. Catalog mới mặc định `exact
 | catalogs | `catalog_id -> profile` | khóa |
 | catalog_items | không có thuộc tính không khóa | -- |
 | search_group_vectors | `(catalog_id,feature_set_id,group_code) -> vector,coverage` | khóa |
-| search_runtime_config | `catalog_id -> strategy,tham số,số đo` | khóa |
+| search_runtime_config | `catalog_id -> tham số,số đo` | khóa |
 
 Mọi định thức của phụ thuộc không tầm thường đều là siêu khóa, nên các quan hệ
 đạt BCNF theo tập phụ thuộc đã công bố.
@@ -301,10 +301,10 @@ hạng mà chưa có kiểm chứng.
 ## 6. Thứ tự triển khai an toàn
 
 Schema runtime hiện tại là bản tối giản đã kiểm chứng với 599 video. Sáu HNSW,
-exact rerank, fallback và bảng cấu hình hiệu chỉnh đã có trong migration 002.
+chấm lại vector gốc và bảng cấu hình hiệu chỉnh có trong migration 002/003.
 Các bước chuẩn hóa định danh/profile còn lại là đích migration tiếp theo:
 
-1. Chuẩn hóa group definition và search profile, vẫn exact search.
+1. Chuẩn hóa group definition và search profile, giữ công thức điểm hiện có.
 2. Tách video, feature set và catalog membership; đối chiếu Top-5 cũ--mới.
 3. Giữ sáu search vector dẫn xuất và dựng lại trong transaction công bố catalog.
 4. Chạy lại hiệu chỉnh HNSW khi dữ liệu tăng; vẫn exact-rerank trước khi trả kết quả.

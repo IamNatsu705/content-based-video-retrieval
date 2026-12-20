@@ -1,0 +1,2819 @@
+{
+  "catalog_size": 599,
+  "repeats": 3,
+  "protocol": "Sequential HTTP; catalog warmed; no self exclusion on uploads",
+  "cases": [
+    {
+      "case": "kth-renamed",
+      "path": "data/queries/assignment/kth-renamed.mp4",
+      "source": "data/raw/boxing/person01_boxing_d1.mp4",
+      "construction": "Byte-identical rename control; source remains in catalog",
+      "sha256": "7c3ea9dc9b35f6b859c1f0aa98c5c5741d611371c290155115783d1338c24a74",
+      "preprocessing": {
+        "source_fps": 25.0,
+        "source_frame_count": 115,
+        "source_width": 160,
+        "source_height": 120,
+        "source_duration_seconds": 4.6,
+        "processed_fps": 25.0,
+        "processed_frame_count": 115,
+        "processed_width": 160,
+        "processed_height": 120,
+        "processed_duration_seconds": 4.6,
+        "temporal_method": "identity",
+        "spatial_method": "identity",
+        "duration_policy": "complete_video_no_crop_or_loop"
+      },
+      "reason": "ok",
+      "results": [
+        {
+          "video_id": "data/raw/boxing/person01_boxing_d1.mp4",
+          "similarity": 1.0,
+          "support": 1.0,
+          "groups": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e",
+            "f"
+          ],
+          "group_distances": {
+            "a": 0.0,
+            "b": 0.0,
+            "c": 0.0,
+            "d": 0.0,
+            "e": 0.0,
+            "f": 0.0
+          },
+          "group_similarities": {
+            "a": 1.0,
+            "b": 1.0,
+            "c": 1.0,
+            "d": 1.0,
+            "e": 1.0,
+            "f": 1.0
+          },
+          "common_dimension_fraction": {
+            "a": 1.0,
+            "b": 1.0,
+            "c": 1.0,
+            "d": 1.0,
+            "e": 1.0,
+            "f": 1.0
+          },
+          "weighted_contributions": {
+            "a": 0.16,
+            "b": 0.32,
+            "c": 0.16,
+            "d": 0.24,
+            "e": 0.04,
+            "f": 0.08
+          }
+        },
+        {
+          "video_id": "data/raw/boxing/person01_boxing_d4.mp4",
+          "similarity": 0.7924019365480197,
+          "support": 0.7066666666666667,
+          "groups": [
+            "a",
+            "b",
+            "c",
+            "e",
+            "f"
+          ],
+          "group_distances": {
+            "a": 0.07194829983437646,
+            "b": 0.47919959607482526,
+            "c": 0.98242231583908,
+            "e": 0.5991114097932452,
+            "f": 0.11013987308060451
+          },
+          "group_similarities": {
+            "a": 0.9579451192627526,
+            "b": 0.7868387910536572,
+            "c": 0.5831475414792285,
+            "e": 0.7258593373874791,
+            "f": 0.9353482428138559
+          },
+          "common_dimension_fraction": {
+            "a": 1.0,
+            "b": 0.8333333333333334,
+            "c": 1.0,
+            "e": 1.0,
+            "f": 1.0
+          },
+          "weighted_contributions": {
+            "a": 0.20167265668689527,
+            "b": 0.3313005436015398,
+            "c": 0.12276790346931127,
+            "e": 0.03820312302039364,
+            "f": 0.09845770976987955
+          }
+        },
+        {
+          "video_id": "data/raw/boxing/person06_boxing_d4.mp4",
+          "similarity": 0.7369367530425579,
+          "support": 0.9695774647887324,
+          "groups": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e",
+            "f"
+          ],
+          "group_distances": {
+            "a": 0.201323379992206,
+            "b": 0.6329790292930351,
+            "c": 0.7152695790270335,
+            "d": 0.8687508737537015,
+            "e": 0.36478257877897446,
+            "f": 0.21941256100923603
+          },
+          "group_similarities": {
+            "a": 0.886722969096694,
+            "b": 0.7285755168923174,
+            "c": 0.6752598748485085,
+            "d": 0.6289071025362348,
+            "e": 0.8227670050685597,
+            "f": 0.8753368474293163
+          },
+          "common_dimension_fraction": {
+            "a": 1.0,
+            "b": 1.0,
+            "c": 1.0,
+            "d": 0.8732394366197183,
+            "e": 1.0,
+            "f": 1.0
+          },
+          "weighted_contributions": {
+            "a": 0.14187567505547105,
+            "b": 0.23314416540554156,
+            "c": 0.10804157997576136,
+            "d": 0.15093770460869635,
+            "e": 0.03291068020274239,
+            "f": 0.0700269477943453
+          }
+        },
+        {
+          "video_id": "data/raw/boxing/person15_boxing_d4.mp4",
+          "similarity": 0.726810726389377,
+          "support": 0.9188732394366197,
+          "groups": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e",
+            "f"
+          ],
+          "group_distances": {
+            "a": 0.25413851042217545,
+            "b": 0.6334312321710883,
+            "c": 0.9535458886111298,
+            "d": 0.7429408772364936,
+            "e": 0.9161774139359502,
+            "f": 0.09486129374989127
+          },
+          "group_similarities": {
+            "a": 0.8591928671875084,
+            "b": 0.7284107127436185,
+            "c": 0.5924653337603346,
+            "d": 0.6725965290895606,
+            "e": 0.6126491293921256,
+            "f": 0.944060675032308
+          },
+          "common_dimension_fraction": {
+            "a": 1.0,
+            "b": 1.0,
+            "c": 1.0,
+            "d": 0.6619718309859155,
+            "e": 1.0,
+            "f": 1.0
+          },
+          "weighted_contributions": {
+            "a": 0.13747085875000134,
+            "b": 0.2330914280779579,
+            "c": 0.09479445340165354,
+            "d": 0.16142316698149453,
+            "e": 0.024505965175685023,
+            "f": 0.07552485400258464
+          }
+        },
+        {
+          "video_id": "data/raw/boxing/person16_boxing_d4.mp4",
+          "similarity": 0.7265193976389112,
+          "support": 0.9729577464788732,
+          "groups": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e",
+            "f"
+          ],
+          "group_distances": {
+            "a": 0.2267243459822926,
+            "b": 0.6580363683919778,
+            "c": 0.8857191026031853,
+            "d": 0.7172960945790942,
+            "e": 1.010881449430982,
+            "f": 0.19191826179860677
+          },
+          "group_similarities": {
+            "a": 0.8733742156819294,
+            "b": 0.719499408590445,
+            "c": 0.6149413305751814,
+            "d": 0.6818677904672913,
+            "e": 0.5823930595950806,
+            "f": 0.8900638424109739
+          },
+          "common_dimension_fraction": {
+            "a": 1.0,
+            "b": 1.0,
+            "c": 1.0,
+            "d": 0.8873239436619719,
+            "e": 1.0,
+            "f": 1.0
+          },
+          "weighted_contributions": {
+            "a": 0.1397398745091087,
+            "b": 0.23023981074894243,
+            "c": 0.09839061289202902,
+            "d": 0.1636482697121499,
+            "e": 0.023295722383803223,
+            "f": 0.07120510739287791
+          }
+        }
+      ],
+      "retrieval_trace": {
+        "strategy": "hnsw_rerank",
+        "catalog_size": 599,
+        "query_groups": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e",
+          "f"
+        ],
+        "requested_per_group": 50,
+        "per_group_candidates": {
+          "a": 50,
+          "b": 50,
+          "c": 50,
+          "d": 50,
+          "e": 50,
+          "f": 50
+        },
+        "candidate_union": 145,
+        "reranked_candidates": 145,
+        "candidate_ms": 18.394900020211935,
+        "rerank_ms": 2.1232999861240387,
+        "total_ms": 20.801300066523254,
+        "ef_search": 200
+      },
+      "groups": [
+        {
+          "group": "a",
+          "observations": 114,
+          "observation_ratio": 1.0,
+          "valid_dimensions": 16,
+          "usable": true
+        },
+        {
+          "group": "b",
+          "observations": 114,
+          "observation_ratio": 1.0,
+          "valid_dimensions": 120,
+          "usable": true
+        },
+        {
+          "group": "c",
+          "observations": 114,
+          "observation_ratio": 1.0,
+          "valid_dimensions": 24,
+          "usable": true
+        },
+        {
+          "group": "d",
+          "observations": 114,
+          "observation_ratio": 1.0,
+          "valid_dimensions": 71,
+          "usable": true
+        },
+        {
+          "group": "e",
+          "observations": 115,
+          "observation_ratio": 1.0,
+          "valid_dimensions": 48,
+          "usable": true
+        },
+        {
+          "group": "f",
+          "observations": 114,
+          "observation_ratio": 1.0,
+          "valid_dimensions": 32,
+          "usable": true
+        }
+      ],
+      "runs": [
+        {
+          "http_seconds": 7.028903199941851,
+          "receive_seconds": 0.0018075000261887908,
+          "queue_seconds": 1.5099998563528061e-05,
+          "decode_normalize_seconds": 0.06651330005843192,
+          "extract_seconds": 6.901958299917169,
+          "search_seconds": 0.020801300066523254,
+          "server_processing_seconds": 6.993041499983519
+        },
+        {
+          "http_seconds": 6.877748999977484,
+          "receive_seconds": 0.0018381000263616443,
+          "queue_seconds": 1.4299992471933365e-05,
+          "decode_normalize_seconds": 0.06908899999689311,
+          "extract_seconds": 6.747537999995984,
+          "search_seconds": 0.021869700052775443,
+          "server_processing_seconds": 6.842322200071067
+        },
+        {
+          "http_seconds": 7.0532187999924645,
+          "receive_seconds": 0.0031811000080779195,
+          "queue_seconds": 1.780001912266016e-05,
+          "decode_normalize_seconds": 0.06046389997936785,
+          "extract_seconds": 6.898626500042155,
+          "search_seconds": 0.025042499997653067,
+          "server_processing_seconds": 6.989454400027171
+        }
+      ],
+      "median_http_seconds": 7.028903199941851
+    },
+    {
+      "case": "kth-10-frames",
+      "path": "data/queries/assignment/kth-10-frames.mp4",
+      "source": "data/raw/boxing/person01_boxing_d1.mp4",
+      "construction": "First 10 frames re-encoded; derived from catalog, not independent footage",
+      "sha256": "cef7b3ef6479e8b305cba43a13df5ffe90c16cdc8a82cf845ef95e55626a885f",
+      "preprocessing": {
+        "source_fps": 25.0,
+        "source_frame_count": 10,
+        "source_width": 160,
+        "source_height": 120,
+        "source_duration_seconds": 0.4,
+        "processed_fps": 25.0,
+        "processed_frame_count": 10,
+        "processed_width": 160,
+        "processed_height": 120,
+        "processed_duration_seconds": 0.4,
+        "temporal_method": "identity",
+        "spatial_method": "identity",
+        "duration_policy": "complete_video_no_crop_or_loop"
+      },
+      "reason": "insufficient_features",
+      "results": [],
+      "retrieval_trace": {
+        "strategy": "hnsw_rerank",
+        "catalog_size": 599,
+        "candidate_union": 0,
+        "reranked_candidates": 0,
+        "candidate_ms": 0.0,
+        "rerank_ms": 0.1050999853760004,
+        "fallback_reason": null,
+        "query_groups": []
+      },
+      "groups": [
+        {
+          "group": "a",
+          "observations": 9,
+          "observation_ratio": 1.0,
+          "valid_dimensions": 16,
+          "usable": false
+        },
+        {
+          "group": "b",
+          "observations": 9,
+          "observation_ratio": 1.0,
+          "valid_dimensions": 120,
+          "usable": false
+        },
+        {
+          "group": "c",
+          "observations": 9,
+          "observation_ratio": 1.0,
+          "valid_dimensions": 24,
+          "usable": false
+        },
+        {
+          "group": "d",
+          "observations": 9,
+          "observation_ratio": 1.0,
+          "valid_dimensions": 23,
+          "usable": false
+        },
+        {
+          "group": "e",
+          "observations": 10,
+          "observation_ratio": 1.0,
+          "valid_dimensions": 48,
+          "usable": false
+        },
+        {
+          "group": "f",
+          "observations": 9,
+          "observation_ratio": 1.0,
+          "valid_dimensions": 32,
+          "usable": false
+        }
+      ],
+      "runs": [
+        {
+          "http_seconds": 0.7670128999743611,
+          "receive_seconds": 0.0016029999824240804,
+          "queue_seconds": 1.5900004655122757e-05,
+          "decode_normalize_seconds": 0.031090799951925874,
+          "extract_seconds": 0.6950785000808537,
+          "search_seconds": 0.0001050999853760004,
+          "server_processing_seconds": 0.7289258000673726
+        },
+        {
+          "http_seconds": 0.8282214000355452,
+          "receive_seconds": 0.003324400051496923,
+          "queue_seconds": 1.4299992471933365e-05,
+          "decode_normalize_seconds": 0.032668599975295365,
+          "extract_seconds": 0.6838321998948231,
+          "search_seconds": 0.00010830000974237919,
+          "server_processing_seconds": 0.7214661000762135
+        },
+        {
+          "http_seconds": 0.7075283998856321,
+          "receive_seconds": 0.0018242000369355083,
+          "queue_seconds": 1.6700010746717453e-05,
+          "decode_normalize_seconds": 0.02935780002735555,
+          "extract_seconds": 0.6434515999862924,
+          "search_seconds": 0.00011090002954006195,
+          "server_processing_seconds": 0.6761136000277475
+        }
+      ],
+      "median_http_seconds": 0.7670128999743611
+    },
+    {
+      "case": "kth-30-frames",
+      "path": "data/queries/assignment/kth-30-frames.mp4",
+      "source": "data/raw/boxing/person01_boxing_d1.mp4",
+      "construction": "First 30 frames re-encoded; derived from catalog, not independent footage",
+      "sha256": "810c3e4d25f8161fb2401731147bfe1dfeccf22138fd434b3c713eab60595537",
+      "preprocessing": {
+        "source_fps": 25.0,
+        "source_frame_count": 30,
+        "source_width": 160,
+        "source_height": 120,
+        "source_duration_seconds": 1.2,
+        "processed_fps": 25.0,
+        "processed_frame_count": 30,
+        "processed_width": 160,
+        "processed_height": 120,
+        "processed_duration_seconds": 1.2,
+        "temporal_method": "identity",
+        "spatial_method": "identity",
+        "duration_policy": "complete_video_no_crop_or_loop"
+      },
+      "reason": "ok",
+      "results": [
+        {
+          "video_id": "data/raw/boxing/person01_boxing_d1.mp4",
+          "similarity": 0.8398189766592512,
+          "support": 1.0,
+          "groups": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e",
+            "f"
+          ],
+          "group_distances": {
+            "a": 0.03811301951795563,
+            "b": 0.2680055754068362,
+            "c": 0.28160785202938876,
+            "d": 0.8612388030926197,
+            "e": 0.09524565242190558,
+            "f": 0.06444068650130544
+          },
+          "group_similarities": {
+            "a": 0.9774974006279671,
+            "b": 0.8745230171259869,
+            "c": 0.8567640359479967,
+            "d": 0.6314342249280124,
+            "e": 0.9503390522359005,
+            "f": 0.9616500656827757
+          },
+          "common_dimension_fraction": {
+            "a": 1.0,
+            "b": 1.0,
+            "c": 1.0,
+            "d": 1.0,
+            "e": 1.0,
+            "f": 1.0
+          },
+          "weighted_contributions": {
+            "a": 0.15639958410047475,
+            "b": 0.2798473654803158,
+            "c": 0.13708224575167946,
+            "d": 0.15154421398272297,
+            "e": 0.03801356208943602,
+            "f": 0.07693200525462206
+          }
+        },
+        {
+          "video_id": "data/raw/boxing/person01_boxing_d4.mp4",
+          "similarity": 0.7591457479575235,
+          "support": 0.7066666666666667,
+          "groups": [
+            "a",
+            "b",
+            "c",
+            "e",
+            "f"
+          ],
+          "group_distances": {
+            "a": 0.09652000560867317,
+            "b": 0.6160922569680263,
+            "c": 1.0835749011902718,
+            "e": 0.5500770389041539,
+            "f": 0.15721703762736697
+          },
+          "group_similarities": {
+            "a": 0.9439915369321829,
+            "b": 0.7347566251485967,
+            "c": 0.5516484849969991,
+            "e": 0.7451453924068289,
+            "f": 0.9090053649403076
+          },
+          "common_dimension_fraction": {
+            "a": 1.0,
+            "b": 0.8333333333333334,
+            "c": 1.0,
+            "e": 1.0,
+            "f": 1.0
+          },
+          "weighted_contributions": {
+            "a": 0.19873506040677533,
+            "b": 0.30937121058888284,
+            "c": 0.11613652315726297,
+            "e": 0.039218178547727835,
+            "f": 0.09568477525687448
+          }
+        },
+        {
+          "video_id": "data/raw/boxing/person15_boxing_d4.mp4",
+          "similarity": 0.7358047424446309,
+          "support": 0.76,
+          "groups": [
+            "a",
+            "b",
+            "c",
+            "e",
+            "f"
+          ],
+          "group_distances": {
+            "a": 0.24784730762610416,
+            "b": 0.6515374321254742,
+            "c": 1.0146488591049199,
+            "e": 0.8642683193848739,
+            "f": 0.14255234462213345
+          },
+          "group_similarities": {
+            "a": 0.8624268115831559,
+            "b": 0.7218424948707662,
+            "c": 0.57292166466056,
+            "e": 0.6298948338191948,
+            "f": 0.9171307043438999
+          },
+          "common_dimension_fraction": {
+            "a": 1.0,
+            "b": 1.0,
+            "c": 1.0,
+            "e": 1.0,
+            "f": 1.0
+          },
+          "weighted_contributions": {
+            "a": 0.1815635392806644,
+            "b": 0.3039336820508489,
+            "c": 0.12061508729696001,
+            "e": 0.03315235967469446,
+            "f": 0.09654007414146314
+          }
+        },
+        {
+          "video_id": "data/raw/boxing/person17_boxing_d4.mp4",
+          "similarity": 0.7351898868448901,
+          "support": 0.76,
+          "groups": [
+            "a",
+            "b",
+            "c",
+            "e",
+            "f"
+          ],
+          "group_distances": {
+            "a": 0.10830477338693116,
+            "b": 0.6866290670657768,
+            "c": 0.9542695938476173,
+            "e": 1.7072051495167708,
+            "f": 0.19701034791417335
+          },
+          "group_similarities": {
+            "a": 0.9373715973993122,
+            "b": 0.7092807818578267,
+            "c": 0.5922300008237777,
+            "e": 0.4013196920808984,
+            "f": 0.8873177551085196
+          },
+          "common_dimension_fraction": {
+            "a": 1.0,
+            "b": 1.0,
+            "c": 1.0,
+            "e": 1.0,
+            "f": 1.0
+          },
+          "weighted_contributions": {
+            "a": 0.19734138892617098,
+            "b": 0.29864453972961125,
+            "c": 0.12468000017342688,
+            "e": 0.02112208905688939,
+            "f": 0.09340186895879153
+          }
+        },
+        {
+          "video_id": "data/raw/boxing/person06_boxing_d1.mp4",
+          "similarity": 0.7172137090866095,
+          "support": 0.76,
+          "groups": [
+            "a",
+            "b",
+            "c",
+            "e",
+            "f"
+          ],
+          "group_distances": {
+            "a": 0.13135343254770898,
+            "b": 0.9187171912813386,
+            "c": 0.8869333702482259,
+            "e": 0.6553875740878574,
+            "f": 0.25417294844379623
+          },
+          "group_similarities": {
+            "a": 0.9245582008107127,
+            "b": 0.631528729721482,
+            "c": 0.6145315534715506,
+            "e": 0.7043393654757814,
+            "f": 0.8570661261344455
+          },
+          "common_dimension_fraction": {
+            "a": 1.0,
+            "b": 1.0,
+            "c": 1.0,
+            "e": 1.0,
+            "f": 1.0
+          },
+          "weighted_contributions": {
+            "a": 0.1946438317496237,
+            "b": 0.2659068335669398,
+            "c": 0.1293750638887475,
+            "e": 0.037070492919777966,
+            "f": 0.09021748696152058
+          }
+        }
+      ],
+      "retrieval_trace": {
+        "strategy": "hnsw_rerank",
+        "catalog_size": 599,
+        "query_groups": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e",
+          "f"
+        ],
+        "requested_per_group": 50,
+        "per_group_candidates": {
+          "a": 50,
+          "b": 50,
+          "c": 50,
+          "d": 50,
+          "e": 50,
+          "f": 50
+        },
+        "candidate_union": 147,
+        "reranked_candidates": 147,
+        "candidate_ms": 15.932600013911724,
+        "rerank_ms": 2.316200057975948,
+        "total_ms": 18.6027999734506,
+        "ef_search": 200
+      },
+      "groups": [
+        {
+          "group": "a",
+          "observations": 29,
+          "observation_ratio": 1.0,
+          "valid_dimensions": 16,
+          "usable": true
+        },
+        {
+          "group": "b",
+          "observations": 29,
+          "observation_ratio": 1.0,
+          "valid_dimensions": 120,
+          "usable": true
+        },
+        {
+          "group": "c",
+          "observations": 29,
+          "observation_ratio": 1.0,
+          "valid_dimensions": 24,
+          "usable": true
+        },
+        {
+          "group": "d",
+          "observations": 29,
+          "observation_ratio": 1.0,
+          "valid_dimensions": 48,
+          "usable": true
+        },
+        {
+          "group": "e",
+          "observations": 30,
+          "observation_ratio": 1.0,
+          "valid_dimensions": 48,
+          "usable": true
+        },
+        {
+          "group": "f",
+          "observations": 29,
+          "observation_ratio": 1.0,
+          "valid_dimensions": 32,
+          "usable": true
+        }
+      ],
+      "runs": [
+        {
+          "http_seconds": 2.094665199983865,
+          "receive_seconds": 0.003066200064495206,
+          "queue_seconds": 2.259993925690651e-05,
+          "decode_normalize_seconds": 0.044975999975577,
+          "extract_seconds": 1.9666301000397652,
+          "search_seconds": 0.0186027999734506,
+          "server_processing_seconds": 2.035143500077538
+        },
+        {
+          "http_seconds": 2.1788716999581084,
+          "receive_seconds": 0.0013423999771475792,
+          "queue_seconds": 1.3399985618889332e-05,
+          "decode_normalize_seconds": 0.03793820005375892,
+          "extract_seconds": 2.0815651998855174,
+          "search_seconds": 0.0209500000346452,
+          "server_processing_seconds": 2.1435141999972984
+        },
+        {
+          "http_seconds": 2.0388073000358418,
+          "receive_seconds": 0.0019690999761223793,
+          "queue_seconds": 1.750001683831215e-05,
+          "decode_normalize_seconds": 0.036607999936677516,
+          "extract_seconds": 1.9408711000578478,
+          "search_seconds": 0.02122250001411885,
+          "server_processing_seconds": 2.0026603000005707
+        }
+      ],
+      "median_http_seconds": 2.094665199983865
+    },
+    {
+      "case": "kth-50-frames",
+      "path": "data/queries/assignment/kth-50-frames.mp4",
+      "source": "data/raw/boxing/person01_boxing_d1.mp4",
+      "construction": "First 50 frames re-encoded; derived from catalog, not independent footage",
+      "sha256": "c398baa897c17eaf8ad26dc1a02d0a21b267967240495c7c4c300404c35bfba0",
+      "preprocessing": {
+        "source_fps": 25.0,
+        "source_frame_count": 50,
+        "source_width": 160,
+        "source_height": 120,
+        "source_duration_seconds": 2.0,
+        "processed_fps": 25.0,
+        "processed_frame_count": 50,
+        "processed_width": 160,
+        "processed_height": 120,
+        "processed_duration_seconds": 2.0,
+        "temporal_method": "identity",
+        "spatial_method": "identity",
+        "duration_policy": "complete_video_no_crop_or_loop"
+      },
+      "reason": "ok",
+      "results": [
+        {
+          "video_id": "data/raw/boxing/person01_boxing_d1.mp4",
+          "similarity": 0.882407114438374,
+          "support": 1.0,
+          "groups": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e",
+            "f"
+          ],
+          "group_distances": {
+            "a": 0.031313670581993296,
+            "b": 0.1941215000851596,
+            "c": 0.18599821260408703,
+            "d": 0.5987340026637396,
+            "e": 0.09537811666056879,
+            "f": 0.0382307339488375
+          },
+          "group_similarities": {
+            "a": 0.9814744142303502,
+            "b": 0.9074523143153855,
+            "c": 0.9029334471273776,
+            "d": 0.7264202212555947,
+            "e": 0.950271732028199,
+            "f": 0.977067420721794
+          },
+          "common_dimension_fraction": {
+            "a": 1.0,
+            "b": 1.0,
+            "c": 1.0,
+            "d": 1.0,
+            "e": 1.0,
+            "f": 1.0
+          },
+          "weighted_contributions": {
+            "a": 0.15703590627685604,
+            "b": 0.2903847405809234,
+            "c": 0.1444693515403804,
+            "d": 0.17434085310134273,
+            "e": 0.038010869281127964,
+            "f": 0.07816539365774353
+          }
+        },
+        {
+          "video_id": "data/raw/boxing/person01_boxing_d4.mp4",
+          "similarity": 0.7798754932976285,
+          "support": 0.7066666666666667,
+          "groups": [
+            "a",
+            "b",
+            "c",
+            "e",
+            "f"
+          ],
+          "group_distances": {
+            "a": 0.08948519455170496,
+            "b": 0.5283229476599713,
+            "c": 1.020646385151557,
+            "e": 0.5284084408290234,
+            "f": 0.13214157516902125
+          },
+          "group_similarities": {
+            "a": 0.9479655128233906,
+            "b": 0.7677377248790672,
+            "c": 0.5710384624107989,
+            "e": 0.7538304800856045,
+            "f": 0.92294309630002
+          },
+          "common_dimension_fraction": {
+            "a": 1.0,
+            "b": 0.8333333333333334,
+            "c": 1.0,
+            "e": 1.0,
+            "f": 1.0
+          },
+          "weighted_contributions": {
+            "a": 0.19957168691018748,
+            "b": 0.3232579894227651,
+            "c": 0.12021862366543135,
+            "e": 0.039675288425558126,
+            "f": 0.09715190487368632
+          }
+        },
+        {
+          "video_id": "data/raw/boxing/person15_boxing_d4.mp4",
+          "similarity": 0.7368991202182942,
+          "support": 0.76,
+          "groups": [
+            "a",
+            "b",
+            "c",
+            "e",
+            "f"
+          ],
+          "group_distances": {
+            "a": 0.2590998601875973,
+            "b": 0.6289617329559952,
+            "c": 1.045362014392566,
+            "e": 0.8964374378572593,
+            "f": 0.11814928463175046
+          },
+          "group_similarities": {
+            "a": 0.8566510783381449,
+            "b": 0.7300412479702441,
+            "c": 0.5633429342527799,
+            "e": 0.6191509717377429,
+            "f": 0.9308131391420966
+          },
+          "common_dimension_fraction": {
+            "a": 1.0,
+            "b": 1.0,
+            "c": 1.0,
+            "e": 1.0,
+            "f": 1.0
+          },
+          "weighted_contributions": {
+            "a": 0.18034759543960943,
+            "b": 0.30738578861905014,
+            "c": 0.11859851247426945,
+            "e": 0.03258689324935489,
+            "f": 0.09798033043601016
+          }
+        },
+        {
+          "video_id": "data/raw/boxing/person16_boxing_d4.mp4",
+          "similarity": 0.7261833736965685,
+          "support": 0.9911111111111112,
+          "groups": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e",
+            "f"
+          ],
+          "group_distances": {
+            "a": 0.2310635407150212,
+            "b": 0.6547637313113165,
+            "c": 0.8673237849247636,
+            "d": 0.7201998227539267,
+            "e": 1.045815912639614,
+            "f": 0.20739513068192242
+          },
+          "group_similarities": {
+            "a": 0.8711140560810408,
+            "b": 0.720678352716809,
+            "c": 0.6211827012772869,
+            "d": 0.6808116332140374,
+            "e": 0.5716134431310049,
+            "f": 0.8817436244155997
+          },
+          "common_dimension_fraction": {
+            "a": 1.0,
+            "b": 1.0,
+            "c": 1.0,
+            "d": 0.9629629629629629,
+            "e": 1.0,
+            "f": 1.0
+          },
+          "weighted_contributions": {
+            "a": 0.13937824897296652,
+            "b": 0.23061707286937888,
+            "c": 0.09938923220436591,
+            "d": 0.16339479197136897,
+            "e": 0.0228645377252402,
+            "f": 0.07053948995324798
+          }
+        },
+        {
+          "video_id": "data/raw/boxing/person06_boxing_d4.mp4",
+          "similarity": 0.7259104092993586,
+          "support": 0.9955555555555555,
+          "groups": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e",
+            "f"
+          ],
+          "group_distances": {
+            "a": 0.1965907352026972,
+            "b": 0.6912267564925905,
+            "c": 0.730849095550965,
+            "d": 0.9090974791496471,
+            "e": 0.38303157687808037,
+            "f": 0.22592422746986862
+          },
+          "group_similarities": {
+            "a": 0.8892325306719417,
+            "b": 0.7076512313523611,
+            "c": 0.6695092717778066,
+            "d": 0.6155062053610718,
+            "e": 0.8147763570944496,
+            "f": 0.8718847913026002
+          },
+          "common_dimension_fraction": {
+            "a": 1.0,
+            "b": 1.0,
+            "c": 1.0,
+            "d": 0.9814814814814815,
+            "e": 1.0,
+            "f": 1.0
+          },
+          "weighted_contributions": {
+            "a": 0.1422772049075107,
+            "b": 0.22644839403275555,
+            "c": 0.10712148348444905,
+            "d": 0.14772148928665724,
+            "e": 0.03259105428377799,
+            "f": 0.06975078330420802
+          }
+        }
+      ],
+      "retrieval_trace": {
+        "strategy": "hnsw_rerank",
+        "catalog_size": 599,
+        "query_groups": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e",
+          "f"
+        ],
+        "requested_per_group": 50,
+        "per_group_candidates": {
+          "a": 50,
+          "b": 50,
+          "c": 50,
+          "d": 50,
+          "e": 50,
+          "f": 50
+        },
+        "candidate_union": 142,
+        "reranked_candidates": 142,
+        "candidate_ms": 16.246300074271858,
+        "rerank_ms": 2.7549000224098563,
+        "total_ms": 19.294500001706183,
+        "ef_search": 200
+      },
+      "groups": [
+        {
+          "group": "a",
+          "observations": 49,
+          "observation_ratio": 1.0,
+          "valid_dimensions": 16,
+          "usable": true
+        },
+        {
+          "group": "b",
+          "observations": 49,
+          "observation_ratio": 1.0,
+          "valid_dimensions": 120,
+          "usable": true
+        },
+        {
+          "group": "c",
+          "observations": 49,
+          "observation_ratio": 1.0,
+          "valid_dimensions": 24,
+          "usable": true
+        },
+        {
+          "group": "d",
+          "observations": 49,
+          "observation_ratio": 1.0,
+          "valid_dimensions": 54,
+          "usable": true
+        },
+        {
+          "group": "e",
+          "observations": 50,
+          "observation_ratio": 1.0,
+          "valid_dimensions": 48,
+          "usable": true
+        },
+        {
+          "group": "f",
+          "observations": 49,
+          "observation_ratio": 1.0,
+          "valid_dimensions": 32,
+          "usable": true
+        }
+      ],
+      "runs": [
+        {
+          "http_seconds": 3.5139942000387236,
+          "receive_seconds": 0.0017866999842226505,
+          "queue_seconds": 4.840001929551363e-05,
+          "decode_normalize_seconds": 0.04399139992892742,
+          "extract_seconds": 3.3929019999923185,
+          "search_seconds": 0.019294500001706183,
+          "server_processing_seconds": 3.4603468000423163
+        },
+        {
+          "http_seconds": 3.057708999956958,
+          "receive_seconds": 0.0017826000694185495,
+          "queue_seconds": 1.5400000847876072e-05,
+          "decode_normalize_seconds": 0.043287400039844215,
+          "extract_seconds": 2.9303485000273213,
+          "search_seconds": 0.02477699995506555,
+          "server_processing_seconds": 3.0027262000367045
+        },
+        {
+          "http_seconds": 3.223249900038354,
+          "receive_seconds": 0.01397009997162968,
+          "queue_seconds": 3.390002530068159e-05,
+          "decode_normalize_seconds": 0.046485899947583675,
+          "extract_seconds": 3.1147414000006393,
+          "search_seconds": 0.013524800073355436,
+          "server_processing_seconds": 3.191091199987568
+        }
+      ],
+      "median_http_seconds": 3.223249900038354
+    },
+    {
+      "case": "kth-loop-5",
+      "path": "data/queries/assignment/kth-loop-5.mp4",
+      "source": "data/raw/boxing/person01_boxing_d1.mp4",
+      "construction": "Five repetitions in fixture only; query pipeline does not loop; not independent footage",
+      "sha256": "1bf30d54fa6117ca270bc164f4b8293de01021ac654de7a872ffdab613f2a1d5",
+      "preprocessing": {
+        "source_fps": 25.0,
+        "source_frame_count": 575,
+        "source_width": 160,
+        "source_height": 120,
+        "source_duration_seconds": 23.0,
+        "processed_fps": 25.0,
+        "processed_frame_count": 575,
+        "processed_width": 160,
+        "processed_height": 120,
+        "processed_duration_seconds": 23.0,
+        "temporal_method": "identity",
+        "spatial_method": "identity",
+        "duration_policy": "complete_video_no_crop_or_loop"
+      },
+      "reason": "ok",
+      "results": [
+        {
+          "video_id": "data/raw/boxing/person01_boxing_d1.mp4",
+          "similarity": 0.9269569202416873,
+          "support": 0.9934246575342466,
+          "groups": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e",
+            "f"
+          ],
+          "group_distances": {
+            "a": 0.02278353617086634,
+            "b": 0.0464444675698389,
+            "c": 0.058334213302180936,
+            "d": 0.4001466127100136,
+            "e": 0.06238825070449467,
+            "f": 0.24411336870211336
+          },
+          "group_similarities": {
+            "a": 0.9864866743196264,
+            "b": 0.9770328185145193,
+            "c": 0.9684839030452115,
+            "d": 0.8076606996601109,
+            "e": 0.9671858227524649,
+            "f": 0.8623140638767732
+          },
+          "common_dimension_fraction": {
+            "a": 1.0,
+            "b": 1.0,
+            "c": 1.0,
+            "d": 0.9726027397260274,
+            "e": 1.0,
+            "f": 1.0
+          },
+          "weighted_contributions": {
+            "a": 0.15783786789114024,
+            "b": 0.31265050192464616,
+            "c": 0.15495742448723385,
+            "d": 0.1938385679184266,
+            "e": 0.038687432910098594,
+            "f": 0.06898512511014186
+          }
+        },
+        {
+          "video_id": "data/raw/boxing/person01_boxing_d4.mp4",
+          "similarity": 0.781380190826093,
+          "support": 0.7066666666666667,
+          "groups": [
+            "a",
+            "b",
+            "c",
+            "e",
+            "f"
+          ],
+          "group_distances": {
+            "a": 0.057837160683951026,
+            "b": 0.48471052232917816,
+            "c": 0.9983268040055328,
+            "e": 0.5564148839416939,
+            "f": 0.31730908245162615
+          },
+          "group_similarities": {
+            "a": 0.9660514806506151,
+            "b": 0.7846724780989369,
+            "c": 0.5780782421574601,
+            "e": 0.7426240580147349,
+            "f": 0.8248504258286189
+          },
+          "common_dimension_fraction": {
+            "a": 1.0,
+            "b": 0.8333333333333334,
+            "c": 1.0,
+            "e": 1.0,
+            "f": 1.0
+          },
+          "weighted_contributions": {
+            "a": 0.20337925908434,
+            "b": 0.3303884118311313,
+            "c": 0.12170068255946527,
+            "e": 0.03908547673761762,
+            "f": 0.08682636061353882
+          }
+        },
+        {
+          "video_id": "data/raw/boxing/person06_boxing_d4.mp4",
+          "similarity": 0.7316042280072375,
+          "support": 0.9638356164383561,
+          "groups": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e",
+            "f"
+          ],
+          "group_distances": {
+            "a": 0.20118745335334495,
+            "b": 0.63537202088359,
+            "c": 0.70957138284117,
+            "d": 0.8712174421021236,
+            "e": 0.36316803805853687,
+            "f": 0.3474121498696581
+          },
+          "group_similarities": {
+            "a": 0.8867949475175088,
+            "b": 0.727703820635797,
+            "c": 0.6773754677489549,
+            "d": 0.6280795362897085,
+            "e": 0.8234777225264152,
+            "f": 0.8099192668820202
+          },
+          "common_dimension_fraction": {
+            "a": 1.0,
+            "b": 1.0,
+            "c": 1.0,
+            "d": 0.8493150684931506,
+            "e": 1.0,
+            "f": 1.0
+          },
+          "weighted_contributions": {
+            "a": 0.14188719160280142,
+            "b": 0.23286522260345505,
+            "c": 0.10838007483983278,
+            "d": 0.15073908870953004,
+            "e": 0.032939108901056606,
+            "f": 0.06479354135056162
+          }
+        },
+        {
+          "video_id": "data/raw/boxing/person16_boxing_d4.mp4",
+          "similarity": 0.727780506863777,
+          "support": 0.9671232876712329,
+          "groups": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e",
+            "f"
+          ],
+          "group_distances": {
+            "a": 0.22503259619778276,
+            "b": 0.6475118011473957,
+            "c": 0.8624098291512193,
+            "d": 0.6717221271662472,
+            "e": 1.0195341856498867,
+            "f": 0.31901551387793775
+          },
+          "group_similarities": {
+            "a": 0.8742569866442191,
+            "b": 0.7232976964822563,
+            "c": 0.6228606582650518,
+            "d": 0.6986604595862478,
+            "e": 0.5797043195118796,
+            "f": 0.8239967215349635
+          },
+          "common_dimension_fraction": {
+            "a": 1.0,
+            "b": 1.0,
+            "c": 1.0,
+            "d": 0.863013698630137,
+            "e": 1.0,
+            "f": 1.0
+          },
+          "weighted_contributions": {
+            "a": 0.13988111786307506,
+            "b": 0.23145526287432203,
+            "c": 0.09965770532240828,
+            "d": 0.16767851030069947,
+            "e": 0.023188172780475184,
+            "f": 0.06591973772279708
+          }
+        },
+        {
+          "video_id": "data/raw/boxing/person17_boxing_d4.mp4",
+          "similarity": 0.7268131887387264,
+          "support": 0.9243835616438356,
+          "groups": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e",
+            "f"
+          ],
+          "group_distances": {
+            "a": 0.09798342795953324,
+            "b": 0.6822380858426941,
+            "c": 0.8415123242089869,
+            "d": 0.6763212896599617,
+            "e": 1.7195442065420397,
+            "f": 0.35705772278611625
+          },
+          "group_similarities": {
+            "a": 0.9431669429041711,
+            "b": 0.7108405722324641,
+            "c": 0.6300472529478454,
+            "d": 0.6969472089604458,
+            "e": 0.39868017836805425,
+            "f": 0.8051924625348243
+          },
+          "common_dimension_fraction": {
+            "a": 1.0,
+            "b": 1.0,
+            "c": 1.0,
+            "d": 0.684931506849315,
+            "e": 1.0,
+            "f": 1.0
+          },
+          "weighted_contributions": {
+            "a": 0.1509067108646674,
+            "b": 0.2274689831143885,
+            "c": 0.10080756047165526,
+            "d": 0.167267330150507,
+            "e": 0.01594720713472217,
+            "f": 0.06441539700278595
+          }
+        }
+      ],
+      "retrieval_trace": {
+        "strategy": "hnsw_rerank",
+        "catalog_size": 599,
+        "query_groups": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e",
+          "f"
+        ],
+        "requested_per_group": 50,
+        "per_group_candidates": {
+          "a": 50,
+          "b": 50,
+          "c": 50,
+          "d": 50,
+          "e": 50,
+          "f": 50
+        },
+        "candidate_union": 147,
+        "reranked_candidates": 147,
+        "candidate_ms": 13.929600012488663,
+        "rerank_ms": 2.900600084103644,
+        "total_ms": 17.208099947310984,
+        "ef_search": 200
+      },
+      "groups": [
+        {
+          "group": "a",
+          "observations": 574,
+          "observation_ratio": 1.0,
+          "valid_dimensions": 16,
+          "usable": true
+        },
+        {
+          "group": "b",
+          "observations": 574,
+          "observation_ratio": 1.0,
+          "valid_dimensions": 120,
+          "usable": true
+        },
+        {
+          "group": "c",
+          "observations": 574,
+          "observation_ratio": 1.0,
+          "valid_dimensions": 24,
+          "usable": true
+        },
+        {
+          "group": "d",
+          "observations": 574,
+          "observation_ratio": 1.0,
+          "valid_dimensions": 73,
+          "usable": true
+        },
+        {
+          "group": "e",
+          "observations": 575,
+          "observation_ratio": 1.0,
+          "valid_dimensions": 48,
+          "usable": true
+        },
+        {
+          "group": "f",
+          "observations": 574,
+          "observation_ratio": 1.0,
+          "valid_dimensions": 32,
+          "usable": true
+        }
+      ],
+      "runs": [
+        {
+          "http_seconds": 35.262596899992786,
+          "receive_seconds": 0.011918599950149655,
+          "queue_seconds": 2.0000035874545574e-05,
+          "decode_normalize_seconds": 0.18197360006161034,
+          "extract_seconds": 34.97546819993295,
+          "search_seconds": 0.017208099947310984,
+          "server_processing_seconds": 35.190645699971355
+        },
+        {
+          "http_seconds": 33.72731059999205,
+          "receive_seconds": 0.004760300042107701,
+          "queue_seconds": 9.099999442696571e-05,
+          "decode_normalize_seconds": 0.19986410008277744,
+          "extract_seconds": 33.43894610006828,
+          "search_seconds": 0.02226409991271794,
+          "server_processing_seconds": 33.669451000052504
+        },
+        {
+          "http_seconds": 34.838707000017166,
+          "receive_seconds": 0.0040982000064104795,
+          "queue_seconds": 1.8000020645558834e-05,
+          "decode_normalize_seconds": 0.2506254999898374,
+          "extract_seconds": 34.5173775999574,
+          "search_seconds": 0.023363000014796853,
+          "server_processing_seconds": 34.79776230000425
+        }
+      ],
+      "median_http_seconds": 34.838707000017166
+    },
+    {
+      "case": "kth-30fps",
+      "path": "data/queries/assignment/kth-30fps.mp4",
+      "source": "data/raw/boxing/person01_boxing_d1.mp4",
+      "construction": "Same duration at 30 FPS using previous-frame sampling; re-encoded",
+      "sha256": "27c257a84703197127a4e65244f8a75e2acf6bd9a4974c41ab0a8944b1258495",
+      "preprocessing": {
+        "source_fps": 30.0,
+        "source_frame_count": 138,
+        "source_width": 160,
+        "source_height": 120,
+        "source_duration_seconds": 4.6,
+        "processed_fps": 25.0,
+        "processed_frame_count": 115,
+        "processed_width": 160,
+        "processed_height": 120,
+        "processed_duration_seconds": 4.6,
+        "temporal_method": "zero_order_hold",
+        "spatial_method": "identity",
+        "duration_policy": "complete_video_no_crop_or_loop"
+      },
+      "reason": "ok",
+      "results": [
+        {
+          "video_id": "data/raw/boxing/person01_boxing_d1.mp4",
+          "similarity": 0.8250780845856168,
+          "support": 1.0,
+          "groups": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e",
+            "f"
+          ],
+          "group_distances": {
+            "a": 0.12000535087975756,
+            "b": 0.2902750446214255,
+            "c": 0.41245084147648925,
+            "d": 0.7752548916608215,
+            "e": 0.0862941419141894,
+            "f": 0.10731174037654813
+          },
+          "group_similarities": {
+            "a": 0.9308448788583947,
+            "b": 0.8648341385121611,
+            "c": 0.79738241114593,
+            "d": 0.661093451485537,
+            "e": 0.9548994050784386,
+            "f": 0.9369548662670854
+          },
+          "common_dimension_fraction": {
+            "a": 1.0,
+            "b": 1.0,
+            "c": 1.0,
+            "d": 1.0,
+            "e": 1.0,
+            "f": 1.0
+          },
+          "weighted_contributions": {
+            "a": 0.14893518061734315,
+            "b": 0.27674692432389153,
+            "c": 0.12758118578334882,
+            "d": 0.15866242835652888,
+            "e": 0.03819597620313755,
+            "f": 0.07495638930136683
+          }
+        },
+        {
+          "video_id": "data/raw/boxing/person01_boxing_d4.mp4",
+          "similarity": 0.7749827280714858,
+          "support": 0.7066666666666667,
+          "groups": [
+            "a",
+            "b",
+            "c",
+            "e",
+            "f"
+          ],
+          "group_distances": {
+            "a": 0.09461441578029822,
+            "b": 0.5042604855014449,
+            "c": 1.090746235596972,
+            "e": 0.5670246111894324,
+            "f": 0.18117030502321355
+          },
+          "group_similarities": {
+            "a": 0.9450663595672905,
+            "b": 0.7770354975791202,
+            "c": 0.5494810197638951,
+            "e": 0.7384223551829979,
+            "f": 0.8958879901087642
+          },
+          "common_dimension_fraction": {
+            "a": 1.0,
+            "b": 0.8333333333333334,
+            "c": 1.0,
+            "e": 1.0,
+            "f": 1.0
+          },
+          "weighted_contributions": {
+            "a": 0.19896133885627165,
+            "b": 0.3271728410859453,
+            "c": 0.1156802146871358,
+            "e": 0.03886433448331568,
+            "f": 0.09430399895881728
+          }
+        },
+        {
+          "video_id": "data/raw/boxing/person17_boxing_d4.mp4",
+          "similarity": 0.7149334859669052,
+          "support": 0.9256338028169014,
+          "groups": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e",
+            "f"
+          ],
+          "group_distances": {
+            "a": 0.07658102196858452,
+            "b": 0.6258447506405309,
+            "c": 0.9043135116670382,
+            "d": 0.9498712635794285,
+            "e": 1.7197055067868754,
+            "f": 0.21464396180926928
+          },
+          "group_similarities": {
+            "a": 0.9552986403544382,
+            "b": 0.7311805260940216,
+            "c": 0.6086961398785242,
+            "d": 0.6022535015343043,
+            "e": 0.39864578897227987,
+            "f": 0.8778735106552514
+          },
+          "common_dimension_fraction": {
+            "a": 1.0,
+            "b": 1.0,
+            "c": 1.0,
+            "d": 0.6901408450704225,
+            "e": 1.0,
+            "f": 1.0
+          },
+          "weighted_contributions": {
+            "a": 0.15284778245671013,
+            "b": 0.23397776835008693,
+            "c": 0.09739138238056388,
+            "d": 0.14454084036823303,
+            "e": 0.015945831558891194,
+            "f": 0.07022988085242012
+          }
+        },
+        {
+          "video_id": "data/raw/boxing/person25_boxing_d1.mp4",
+          "similarity": 0.7118142312649886,
+          "support": 0.76,
+          "groups": [
+            "a",
+            "b",
+            "c",
+            "e",
+            "f"
+          ],
+          "group_distances": {
+            "a": 0.23425123027020064,
+            "b": 0.7932811901432162,
+            "c": 0.95415631967877,
+            "e": 0.873722737473742,
+            "f": 0.2957490789422265
+          },
+          "group_similarities": {
+            "a": 0.8694574093647928,
+            "b": 0.6724286523494133,
+            "c": 0.5922668289067857,
+            "e": 0.6267180402592822,
+            "f": 0.8357130909469392
+          },
+          "common_dimension_fraction": {
+            "a": 1.0,
+            "b": 1.0,
+            "c": 1.0,
+            "e": 1.0,
+            "f": 1.0
+          },
+          "weighted_contributions": {
+            "a": 0.18304366512943004,
+            "b": 0.28312785362080556,
+            "c": 0.12468775345406015,
+            "e": 0.03298516001364643,
+            "f": 0.08796979904704623
+          }
+        },
+        {
+          "video_id": "data/raw/boxing/person15_boxing_d4.mp4",
+          "similarity": 0.7037585170562997,
+          "support": 0.9188732394366197,
+          "groups": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e",
+            "f"
+          ],
+          "group_distances": {
+            "a": 0.22422401411964268,
+            "b": 0.5839486861505752,
+            "c": 1.187560522350117,
+            "d": 0.9650778989365879,
+            "e": 0.8568315123082084,
+            "f": 0.15447729858630316
+          },
+          "group_similarities": {
+            "a": 0.8746792274769906,
+            "b": 0.7466674968620766,
+            "c": 0.5210398978972296,
+            "d": 0.5973842759328437,
+            "e": 0.632404997708466,
+            "f": 0.9105178983542356
+          },
+          "common_dimension_fraction": {
+            "a": 1.0,
+            "b": 1.0,
+            "c": 1.0,
+            "d": 0.6619718309859155,
+            "e": 1.0,
+            "f": 1.0
+          },
+          "weighted_contributions": {
+            "a": 0.1399486763963185,
+            "b": 0.2389335989958645,
+            "c": 0.08336638366355674,
+            "d": 0.1433722262238825,
+            "e": 0.025296199908338642,
+            "f": 0.07284143186833884
+          }
+        }
+      ],
+      "retrieval_trace": {
+        "strategy": "hnsw_rerank",
+        "catalog_size": 599,
+        "query_groups": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e",
+          "f"
+        ],
+        "requested_per_group": 50,
+        "per_group_candidates": {
+          "a": 50,
+          "b": 50,
+          "c": 50,
+          "d": 50,
+          "e": 50,
+          "f": 50
+        },
+        "candidate_union": 155,
+        "reranked_candidates": 155,
+        "candidate_ms": 17.751500010490417,
+        "rerank_ms": 1.8014999805018306,
+        "total_ms": 19.769400008954108,
+        "ef_search": 200
+      },
+      "groups": [
+        {
+          "group": "a",
+          "observations": 113,
+          "observation_ratio": 0.9912280701754386,
+          "valid_dimensions": 16,
+          "usable": true
+        },
+        {
+          "group": "b",
+          "observations": 113,
+          "observation_ratio": 0.9912280701754386,
+          "valid_dimensions": 120,
+          "usable": true
+        },
+        {
+          "group": "c",
+          "observations": 113,
+          "observation_ratio": 0.9912280701754386,
+          "valid_dimensions": 24,
+          "usable": true
+        },
+        {
+          "group": "d",
+          "observations": 113,
+          "observation_ratio": 0.9912280701754386,
+          "valid_dimensions": 71,
+          "usable": true
+        },
+        {
+          "group": "e",
+          "observations": 114,
+          "observation_ratio": 0.991304347826087,
+          "valid_dimensions": 48,
+          "usable": true
+        },
+        {
+          "group": "f",
+          "observations": 113,
+          "observation_ratio": 0.9912280701754386,
+          "valid_dimensions": 32,
+          "usable": true
+        }
+      ],
+      "runs": [
+        {
+          "http_seconds": 3.7848138000117615,
+          "receive_seconds": 0.006078399950638413,
+          "queue_seconds": 1.1299969628453255e-05,
+          "decode_normalize_seconds": 0.034963799989782274,
+          "extract_seconds": 3.7048505999846384,
+          "search_seconds": 0.019769400008954108,
+          "server_processing_seconds": 3.766987400013022
+        },
+        {
+          "http_seconds": 3.428969500004314,
+          "receive_seconds": 0.0011807000264525414,
+          "queue_seconds": 8.70006624609232e-06,
+          "decode_normalize_seconds": 0.04257940000388771,
+          "extract_seconds": 3.342441799934022,
+          "search_seconds": 0.01786959997843951,
+          "server_processing_seconds": 3.4058391000144184
+        },
+        {
+          "http_seconds": 3.5820624999469146,
+          "receive_seconds": 0.0011672999244183302,
+          "queue_seconds": 8.500064723193645e-06,
+          "decode_normalize_seconds": 0.04939780000131577,
+          "extract_seconds": 3.470283000031486,
+          "search_seconds": 0.018749099923297763,
+          "server_processing_seconds": 3.5410544999176636
+        }
+      ],
+      "median_http_seconds": 3.5820624999469146
+    },
+    {
+      "case": "walking-new-2s",
+      "path": "data/queries/assignment/walking-new-2s.mp4",
+      "source": "https://raw.githubusercontent.com/opencv/opencv/4.x/samples/data/vtest.avi",
+      "construction": "Independent surveillance pedestrians, interval [10,12) s; full frame",
+      "sha256": "34463a9add204e80eb49e1f26eb9568574718b90c729b26b213a485013a767d8",
+      "preprocessing": {
+        "source_fps": 10.0,
+        "source_frame_count": 20,
+        "source_width": 768,
+        "source_height": 576,
+        "source_duration_seconds": 2.0,
+        "processed_fps": 25.0,
+        "processed_frame_count": 50,
+        "processed_width": 160,
+        "processed_height": 120,
+        "processed_duration_seconds": 2.0,
+        "temporal_method": "zero_order_hold",
+        "spatial_method": "area_preserve_aspect",
+        "duration_policy": "complete_video_no_crop_or_loop"
+      },
+      "reason": "ok",
+      "results": [
+        {
+          "video_id": "data/raw/jogging/person09_jogging_d4.mp4",
+          "similarity": 0.4878419598946445,
+          "support": 1.0,
+          "groups": [
+            "a",
+            "b",
+            "c",
+            "e",
+            "f"
+          ],
+          "group_distances": {
+            "a": 1.231145910201321,
+            "b": 1.2055949592926962,
+            "c": 1.671677833961593,
+            "e": 1.4014336990411178,
+            "f": 1.3081942784962224
+          },
+          "group_similarities": {
+            "a": 0.4794126675167669,
+            "b": 0.5470966468648996,
+            "c": 0.3994399187284801,
+            "e": 0.47261541630848763,
+            "f": 0.452099150894787
+          },
+          "common_dimension_fraction": {
+            "a": 1.0,
+            "b": 1.0,
+            "c": 1.0,
+            "e": 1.0,
+            "f": 1.0
+          },
+          "weighted_contributions": {
+            "a": 0.10092898263510881,
+            "b": 0.23035648289048402,
+            "c": 0.0840926144691537,
+            "e": 0.02487449559518356,
+            "f": 0.04758938430471442
+          }
+        },
+        {
+          "video_id": "data/raw/jogging/person19_jogging_d4.mp4",
+          "similarity": 0.4784862598508679,
+          "support": 1.0,
+          "groups": [
+            "a",
+            "b",
+            "c",
+            "e",
+            "f"
+          ],
+          "group_distances": {
+            "a": 1.4536999793039838,
+            "b": 1.1624740466791617,
+            "c": 1.7453383962434275,
+            "e": 1.5397399158374165,
+            "f": 1.198117118560894
+          },
+          "group_similarities": {
+            "a": 0.419750680018557,
+            "b": 0.5590270236825969,
+            "c": 0.3836099661532014,
+            "e": 0.43891999240667373,
+            "f": 0.48333008530600347
+          },
+          "common_dimension_fraction": {
+            "a": 1.0,
+            "b": 1.0,
+            "c": 1.0,
+            "e": 1.0,
+            "f": 1.0
+          },
+          "weighted_contributions": {
+            "a": 0.08836856421443304,
+            "b": 0.23537979944530396,
+            "c": 0.08075999287435819,
+            "e": 0.023101052231930194,
+            "f": 0.05087685108484247
+          }
+        },
+        {
+          "video_id": "data/raw/walking/person02_walking_d4.mp4",
+          "similarity": 0.47828821062202403,
+          "support": 1.0,
+          "groups": [
+            "a",
+            "b",
+            "c",
+            "e",
+            "f"
+          ],
+          "group_distances": {
+            "a": 1.3639855129982488,
+            "b": 1.35983274354578,
+            "c": 1.5525986329771346,
+            "e": 1.3605592500332542,
+            "f": 1.0222069014900028
+          },
+          "group_similarities": {
+            "a": 0.442851714895383,
+            "b": 0.5064694792450705,
+            "c": 0.42642377381194,
+            "e": 0.4830601825951858,
+            "f": 0.5377790152167079
+          },
+          "common_dimension_fraction": {
+            "a": 1.0,
+            "b": 1.0,
+            "c": 1.0,
+            "e": 1.0,
+            "f": 1.0
+          },
+          "weighted_contributions": {
+            "a": 0.09323193997797537,
+            "b": 0.21325030705055598,
+            "c": 0.08977342606567158,
+            "e": 0.025424220136588724,
+            "f": 0.056608317391232406
+          }
+        },
+        {
+          "video_id": "data/raw/jogging/person13_jogging_d4.mp4",
+          "similarity": 0.4776455032107927,
+          "support": 1.0,
+          "groups": [
+            "a",
+            "b",
+            "c",
+            "e",
+            "f"
+          ],
+          "group_distances": {
+            "a": 1.60439706647635,
+            "b": 1.1682245354752219,
+            "c": 1.5248927858282382,
+            "e": 1.6226350274543642,
+            "f": 1.262422648806725
+          },
+          "group_similarities": {
+            "a": 0.383626853526218,
+            "b": 0.5574211093035458,
+            "c": 0.4329590516951093,
+            "e": 0.41988700382310906,
+            "f": 0.4648325309341384
+          },
+          "common_dimension_fraction": {
+            "a": 1.0,
+            "b": 1.0,
+            "c": 1.0,
+            "e": 1.0,
+            "f": 1.0
+          },
+          "weighted_contributions": {
+            "a": 0.08076354811078273,
+            "b": 0.234703624969914,
+            "c": 0.09114927404107563,
+            "e": 0.022099315990689948,
+            "f": 0.04892974009833036
+          }
+        },
+        {
+          "video_id": "data/raw/walking/person12_walking_d4.mp4",
+          "similarity": 0.47511928848335405,
+          "support": 1.0,
+          "groups": [
+            "a",
+            "b",
+            "c",
+            "e",
+            "f"
+          ],
+          "group_distances": {
+            "a": 1.5673060813549242,
+            "b": 1.1685428499976984,
+            "c": 1.7587614870733745,
+            "e": 1.214707965616068,
+            "f": 1.2193047207995888
+          },
+          "group_similarities": {
+            "a": 0.3922187307498927,
+            "b": 0.5573323498431183,
+            "c": 0.3807936098305788,
+            "e": 0.5222472396372542,
+            "f": 0.47715554023982026
+          },
+          "common_dimension_fraction": {
+            "a": 1.0,
+            "b": 1.0,
+            "c": 1.0,
+            "e": 1.0,
+            "f": 1.0
+          },
+          "weighted_contributions": {
+            "a": 0.08257236436839846,
+            "b": 0.23466625256552348,
+            "c": 0.08016707575380606,
+            "e": 0.027486696823013374,
+            "f": 0.050226898972612656
+          }
+        }
+      ],
+      "retrieval_trace": {
+        "strategy": "hnsw_rerank",
+        "catalog_size": 599,
+        "query_groups": [
+          "a",
+          "b",
+          "c",
+          "e",
+          "f"
+        ],
+        "requested_per_group": 50,
+        "per_group_candidates": {
+          "a": 50,
+          "b": 50,
+          "c": 50,
+          "e": 50,
+          "f": 50
+        },
+        "candidate_union": 195,
+        "reranked_candidates": 195,
+        "candidate_ms": 14.556000009179115,
+        "rerank_ms": 1.5045999316498637,
+        "total_ms": 16.209500026889145,
+        "ef_search": 200
+      },
+      "groups": [
+        {
+          "group": "a",
+          "observations": 36,
+          "observation_ratio": 0.7346938775510204,
+          "valid_dimensions": 16,
+          "usable": true
+        },
+        {
+          "group": "b",
+          "observations": 36,
+          "observation_ratio": 0.7346938775510204,
+          "valid_dimensions": 120,
+          "usable": true
+        },
+        {
+          "group": "c",
+          "observations": 36,
+          "observation_ratio": 0.7346938775510204,
+          "valid_dimensions": 24,
+          "usable": true
+        },
+        {
+          "group": "d",
+          "observations": 36,
+          "observation_ratio": 0.7346938775510204,
+          "valid_dimensions": 23,
+          "usable": false
+        },
+        {
+          "group": "e",
+          "observations": 36,
+          "observation_ratio": 0.72,
+          "valid_dimensions": 48,
+          "usable": true
+        },
+        {
+          "group": "f",
+          "observations": 36,
+          "observation_ratio": 0.7346938775510204,
+          "valid_dimensions": 32,
+          "usable": true
+        }
+      ],
+      "runs": [
+        {
+          "http_seconds": 1.4688976000761613,
+          "receive_seconds": 0.0013306000037118793,
+          "queue_seconds": 9.999959729611874e-06,
+          "decode_normalize_seconds": 0.07115040009375662,
+          "extract_seconds": 1.361773700104095,
+          "search_seconds": 0.016209500026889145,
+          "server_processing_seconds": 1.4518380999797955
+        },
+        {
+          "http_seconds": 1.7839448999147862,
+          "receive_seconds": 0.018072300008498132,
+          "queue_seconds": 1.6900012269616127e-05,
+          "decode_normalize_seconds": 0.07404059998225421,
+          "extract_seconds": 1.5808945000171661,
+          "search_seconds": 0.0782843999331817,
+          "server_processing_seconds": 1.752928200061433
+        },
+        {
+          "http_seconds": 1.5170712999533862,
+          "receive_seconds": 0.00213639996945858,
+          "queue_seconds": 1.4999997802078724e-05,
+          "decode_normalize_seconds": 0.07438970007933676,
+          "extract_seconds": 1.4051520999055356,
+          "search_seconds": 0.014106000075116754,
+          "server_processing_seconds": 1.497228299966082
+        }
+      ],
+      "median_http_seconds": 1.5170712999533862
+    },
+    {
+      "case": "walking-new-20s",
+      "path": "data/queries/assignment/walking-new-20s.mp4",
+      "source": "https://raw.githubusercontent.com/opencv/opencv/4.x/samples/data/vtest.avi",
+      "construction": "Independent surveillance pedestrians, interval [10,30) s; full frame",
+      "sha256": "1e330128db2589695624589bde2c29ae2b8e26e6e5462d70bdac90fb719d96be",
+      "preprocessing": {
+        "source_fps": 10.0,
+        "source_frame_count": 200,
+        "source_width": 768,
+        "source_height": 576,
+        "source_duration_seconds": 20.0,
+        "processed_fps": 25.0,
+        "processed_frame_count": 500,
+        "processed_width": 160,
+        "processed_height": 120,
+        "processed_duration_seconds": 20.0,
+        "temporal_method": "zero_order_hold",
+        "spatial_method": "area_preserve_aspect",
+        "duration_policy": "complete_video_no_crop_or_loop"
+      },
+      "reason": "ok",
+      "results": [
+        {
+          "video_id": "data/raw/walking/person02_walking_d4.mp4",
+          "similarity": 0.5281029472641876,
+          "support": 1.0,
+          "groups": [
+            "a",
+            "b",
+            "c",
+            "e",
+            "f"
+          ],
+          "group_distances": {
+            "a": 1.1127007900094736,
+            "b": 1.144868293095954,
+            "c": 1.4260477633201487,
+            "e": 1.4393417125930925,
+            "f": 0.8800807865290023
+          },
+          "group_similarities": {
+            "a": 0.5145499670489024,
+            "b": 0.5639725300796125,
+            "c": 0.45710154747041143,
+            "e": 0.46313062537254795,
+            "f": 0.5862195369664307
+          },
+          "common_dimension_fraction": {
+            "a": 1.0,
+            "b": 1.0,
+            "c": 1.0,
+            "e": 1.0,
+            "f": 1.0
+          },
+          "weighted_contributions": {
+            "a": 0.10832630885240051,
+            "b": 0.23746211792825786,
+            "c": 0.09623190473061292,
+            "e": 0.024375296072239365,
+            "f": 0.061707319680676914
+          }
+        },
+        {
+          "video_id": "data/raw/boxing/person13_boxing_d3.mp4",
+          "similarity": 0.5238125994929865,
+          "support": 1.0,
+          "groups": [
+            "a",
+            "b",
+            "c",
+            "e",
+            "f"
+          ],
+          "group_distances": {
+            "a": 0.7943775043460122,
+            "b": 1.3551370992637404,
+            "c": 1.3524808104712571,
+            "e": 2.038717149210148,
+            "f": 0.8945744841477985
+          },
+          "group_similarities": {
+            "a": 0.6222756942522564,
+            "b": 0.5076606335953592,
+            "c": 0.4759397268493711,
+            "e": 0.3361202256622374,
+            "f": 0.5810862057675612
+          },
+          "common_dimension_fraction": {
+            "a": 1.0,
+            "b": 1.0,
+            "c": 1.0,
+            "e": 1.0,
+            "f": 1.0
+          },
+          "weighted_contributions": {
+            "a": 0.1310054093162645,
+            "b": 0.21375184572436176,
+            "c": 0.10019783723144654,
+            "e": 0.017690538192749336,
+            "f": 0.061166969028164334
+          }
+        },
+        {
+          "video_id": "data/raw/boxing/person18_boxing_d1.mp4",
+          "similarity": 0.5227509831650886,
+          "support": 1.0,
+          "groups": [
+            "a",
+            "b",
+            "c",
+            "e",
+            "f"
+          ],
+          "group_distances": {
+            "a": 0.8341865796125796,
+            "b": 1.4461100874788275,
+            "c": 1.2690628814144198,
+            "e": 1.9049821696411395,
+            "f": 0.7522056256441977
+          },
+          "group_similarities": {
+            "a": 0.6076571145438436,
+            "b": 0.4850740739396578,
+            "c": 0.4982414057879523,
+            "e": 0.36104012228872845,
+            "f": 0.6335209425017533
+          },
+          "common_dimension_fraction": {
+            "a": 1.0,
+            "b": 1.0,
+            "c": 1.0,
+            "e": 1.0,
+            "f": 1.0
+          },
+          "weighted_contributions": {
+            "a": 0.1279278135881776,
+            "b": 0.2042417153430138,
+            "c": 0.10489292753430574,
+            "e": 0.01900211169940676,
+            "f": 0.06668641500018455
+          }
+        },
+        {
+          "video_id": "data/raw/walking/person08_walking_d4.mp4",
+          "similarity": 0.5219531528231883,
+          "support": 1.0,
+          "groups": [
+            "a",
+            "b",
+            "c",
+            "e",
+            "f"
+          ],
+          "group_distances": {
+            "a": 1.1415421170572655,
+            "b": 1.0792204473843654,
+            "c": 1.672219947677701,
+            "e": 1.7012903737560896,
+            "f": 0.7987397582101488
+          },
+          "group_similarities": {
+            "a": 0.505763780929821,
+            "b": 0.5828020336333203,
+            "c": 0.399321062605193,
+            "e": 0.40259114245709365,
+            "f": 0.6158815589884337
+          },
+          "common_dimension_fraction": {
+            "a": 1.0,
+            "b": 1.0,
+            "c": 1.0,
+            "e": 1.0,
+            "f": 1.0
+          },
+          "weighted_contributions": {
+            "a": 0.10647658545890967,
+            "b": 0.24539032995087168,
+            "c": 0.08406759212740905,
+            "e": 0.02118900749774177,
+            "f": 0.06482963778825618
+          }
+        },
+        {
+          "video_id": "data/raw/walking/person21_walking_d4.mp4",
+          "similarity": 0.521771829640636,
+          "support": 1.0,
+          "groups": [
+            "a",
+            "b",
+            "c",
+            "e",
+            "f"
+          ],
+          "group_distances": {
+            "a": 1.107351599023132,
+            "b": 1.089735444232345,
+            "c": 1.741876295826862,
+            "e": 1.424341279030376,
+            "f": 0.8326085296265595
+          },
+          "group_similarities": {
+            "a": 0.516196239216984,
+            "b": 0.5797443130700234,
+            "c": 0.3843397372068043,
+            "e": 0.4668608420309894,
+            "f": 0.6033527554428774
+          },
+          "common_dimension_fraction": {
+            "a": 1.0,
+            "b": 1.0,
+            "c": 1.0,
+            "e": 1.0,
+            "f": 1.0
+          },
+          "weighted_contributions": {
+            "a": 0.10867289246673346,
+            "b": 0.24410286866106246,
+            "c": 0.080913628885643,
+            "e": 0.024571623264788914,
+            "f": 0.06351081636240814
+          }
+        }
+      ],
+      "retrieval_trace": {
+        "strategy": "hnsw_rerank",
+        "catalog_size": 599,
+        "query_groups": [
+          "a",
+          "b",
+          "c",
+          "e",
+          "f"
+        ],
+        "requested_per_group": 50,
+        "per_group_candidates": {
+          "a": 50,
+          "b": 50,
+          "c": 50,
+          "e": 50,
+          "f": 50
+        },
+        "candidate_union": 211,
+        "reranked_candidates": 211,
+        "candidate_ms": 22.33359997626394,
+        "rerank_ms": 3.612400032579899,
+        "total_ms": 26.39469993300736,
+        "ef_search": 200
+      },
+      "groups": [
+        {
+          "group": "a",
+          "observations": 279,
+          "observation_ratio": 0.5591182364729459,
+          "valid_dimensions": 16,
+          "usable": true
+        },
+        {
+          "group": "b",
+          "observations": 279,
+          "observation_ratio": 0.5591182364729459,
+          "valid_dimensions": 120,
+          "usable": true
+        },
+        {
+          "group": "c",
+          "observations": 279,
+          "observation_ratio": 0.5591182364729459,
+          "valid_dimensions": 24,
+          "usable": true
+        },
+        {
+          "group": "d",
+          "observations": 279,
+          "observation_ratio": 0.5591182364729459,
+          "valid_dimensions": 22,
+          "usable": false
+        },
+        {
+          "group": "e",
+          "observations": 279,
+          "observation_ratio": 0.558,
+          "valid_dimensions": 48,
+          "usable": true
+        },
+        {
+          "group": "f",
+          "observations": 279,
+          "observation_ratio": 0.5591182364729459,
+          "valid_dimensions": 32,
+          "usable": true
+        }
+      ],
+      "runs": [
+        {
+          "http_seconds": 18.123037899960764,
+          "receive_seconds": 0.007062199991196394,
+          "queue_seconds": 1.1399970389902592e-05,
+          "decode_normalize_seconds": 0.4162159999832511,
+          "extract_seconds": 17.606826600036584,
+          "search_seconds": 0.02639469993300736,
+          "server_processing_seconds": 18.060150200035423
+        },
+        {
+          "http_seconds": 25.341053499956615,
+          "receive_seconds": 0.018532700021751225,
+          "queue_seconds": 1.5199999324977398e-05,
+          "decode_normalize_seconds": 0.9765126999700442,
+          "extract_seconds": 24.27564110001549,
+          "search_seconds": 0.024253500043414533,
+          "server_processing_seconds": 25.298919999971986
+        },
+        {
+          "http_seconds": 24.378518399898894,
+          "receive_seconds": 0.013396200025454164,
+          "queue_seconds": 1.580000389367342e-05,
+          "decode_normalize_seconds": 0.8772415000712499,
+          "extract_seconds": 23.449287499999627,
+          "search_seconds": 0.010526100057177246,
+          "server_processing_seconds": 24.352878500008956
+        }
+      ],
+      "median_http_seconds": 24.378518399898894
+    },
+    {
+      "case": "outside-animation",
+      "path": "data/queries/assignment/outside-animation.mp4",
+      "source": "https://raw.githubusercontent.com/opencv/opencv/4.x/samples/data/Megamind.avi",
+      "construction": "Full independent animation clip, dialogue at dinner; outside six KTH actions",
+      "sha256": "df7f17cbcacc0d714aa610d525f8242d77eab4608e22cce6888789229f2313fa",
+      "preprocessing": {
+        "source_fps": 23.976,
+        "source_frame_count": 270,
+        "source_width": 720,
+        "source_height": 528,
+        "source_duration_seconds": 11.26126126126126,
+        "processed_fps": 25.0,
+        "processed_frame_count": 282,
+        "processed_width": 160,
+        "processed_height": 117,
+        "processed_duration_seconds": 11.28,
+        "temporal_method": "zero_order_hold",
+        "spatial_method": "area_preserve_aspect",
+        "duration_policy": "complete_video_no_crop_or_loop"
+      },
+      "reason": "ok",
+      "results": [
+        {
+          "video_id": "data/raw/boxing/person22_boxing_d2.mp4",
+          "similarity": 0.6562419692649791,
+          "support": 0.9830985915492958,
+          "groups": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e",
+            "f"
+          ],
+          "group_distances": {
+            "a": 0.45016931668001037,
+            "b": 0.8224540043848206,
+            "c": 0.7367584491987161,
+            "d": 0.8486625236700958,
+            "e": 0.8071489821008043,
+            "f": 1.2894793581020847
+          },
+          "group_similarities": {
+            "a": 0.7642777551431391,
+            "b": 0.6626861927003715,
+            "c": 0.6673408854589641,
+            "d": 0.6356877400609493,
+            "e": 0.6494330480393536,
+            "f": 0.4572628196040218
+          },
+          "common_dimension_fraction": {
+            "a": 1.0,
+            "b": 1.0,
+            "c": 1.0,
+            "d": 0.9295774647887324,
+            "e": 1.0,
+            "f": 1.0
+          },
+          "weighted_contributions": {
+            "a": 0.12228444082290225,
+            "b": 0.2120595816641189,
+            "c": 0.10677454167343425,
+            "d": 0.15256505761462782,
+            "e": 0.025977321921574148,
+            "f": 0.03658102556832175
+          }
+        },
+        {
+          "video_id": "data/raw/boxing/person15_boxing_d2.mp4",
+          "similarity": 0.6461665303102363,
+          "support": 0.935774647887324,
+          "groups": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e",
+            "f"
+          ],
+          "group_distances": {
+            "a": 0.39470630231613085,
+            "b": 0.9398685789199773,
+            "c": 0.6419677591228662,
+            "d": 0.8609455031050023,
+            "e": 1.2563448302778653,
+            "f": 1.3469876823682283
+          },
+          "group_similarities": {
+            "a": 0.7900148009096808,
+            "b": 0.6248814244654549,
+            "c": 0.7029865217604586,
+            "d": 0.631533099171686,
+            "e": 0.510746877037582,
+            "f": 0.4415805496420053
+          },
+          "common_dimension_fraction": {
+            "a": 1.0,
+            "b": 1.0,
+            "c": 1.0,
+            "d": 0.7323943661971831,
+            "e": 1.0,
+            "f": 1.0
+          },
+          "weighted_contributions": {
+            "a": 0.12640236814554892,
+            "b": 0.19996205582894558,
+            "c": 0.11247784348167338,
+            "d": 0.15156794380120464,
+            "e": 0.020429875081503283,
+            "f": 0.03532644397136043
+          }
+        },
+        {
+          "video_id": "data/raw/handclapping/person03_handclapping_d2.mp4",
+          "similarity": 0.6461543829726939,
+          "support": 0.9729577464788732,
+          "groups": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e",
+            "f"
+          ],
+          "group_distances": {
+            "a": 0.18213902565112736,
+            "b": 0.9337756940182017,
+            "c": 1.0562114243216338,
+            "d": 0.7560822261482623,
+            "e": 1.296647465146628,
+            "f": 1.5005642145889746
+          },
+          "group_similarities": {
+            "a": 0.896939826866177,
+            "b": 0.626789045123305,
+            "c": 0.5599976685491905,
+            "d": 0.6678945455118107,
+            "e": 0.4998562998515904,
+            "f": 0.402286829373492
+          },
+          "common_dimension_fraction": {
+            "a": 1.0,
+            "b": 1.0,
+            "c": 1.0,
+            "d": 0.8873239436619719,
+            "e": 1.0,
+            "f": 1.0
+          },
+          "weighted_contributions": {
+            "a": 0.14351037229858832,
+            "b": 0.2005724944394576,
+            "c": 0.08959962696787048,
+            "d": 0.16029469092283458,
+            "e": 0.019994251994063617,
+            "f": 0.032182946349879366
+          }
+        },
+        {
+          "video_id": "data/raw/walking/person22_walking_d2.mp4",
+          "similarity": 0.6390108768046481,
+          "support": 1.0,
+          "groups": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e",
+            "f"
+          ],
+          "group_distances": {
+            "a": 0.7502707580983381,
+            "b": 0.8364369139213695,
+            "c": 0.9171399535737652,
+            "d": 0.6515317580738839,
+            "e": 0.9181339437489572,
+            "f": 1.3377873136707898
+          },
+          "group_similarities": {
+            "a": 0.6388834893441674,
+            "b": 0.6580666741880008,
+            "c": 0.6044252047507521,
+            "d": 0.7062316127458408,
+            "e": 0.6120084294154071,
+            "f": 0.444052822171033
+          },
+          "common_dimension_fraction": {
+            "a": 1.0,
+            "b": 1.0,
+            "c": 1.0,
+            "d": 1.0,
+            "e": 1.0,
+            "f": 1.0
+          },
+          "weighted_contributions": {
+            "a": 0.10222135829506679,
+            "b": 0.21058133574016025,
+            "c": 0.09670803276012034,
+            "d": 0.16949558705900178,
+            "e": 0.024480337176616285,
+            "f": 0.03552422577368264
+          }
+        },
+        {
+          "video_id": "data/raw/handclapping/person05_handclapping_d2.mp4",
+          "similarity": 0.6334467786382384,
+          "support": 0.9425352112676056,
+          "groups": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e",
+            "f"
+          ],
+          "group_distances": {
+            "a": 0.4011682059010332,
+            "b": 0.8048046497229776,
+            "c": 1.151663689930165,
+            "d": 0.9550510322825343,
+            "e": 0.9554832447588745,
+            "f": 1.1247195398574676
+          },
+          "group_similarities": {
+            "a": 0.7869721635430877,
+            "b": 0.6685633165437744,
+            "c": 0.5314093922617144,
+            "d": 0.6005904779605384,
+            "e": 0.5999054192357246,
+            "f": 0.5053442116938008
+          },
+          "common_dimension_fraction": {
+            "a": 1.0,
+            "b": 1.0,
+            "c": 1.0,
+            "d": 0.7605633802816901,
+            "e": 1.0,
+            "f": 1.0
+          },
+          "weighted_contributions": {
+            "a": 0.12591554616689404,
+            "b": 0.2139402612940078,
+            "c": 0.0850255027618743,
+            "d": 0.14414171471052922,
+            "e": 0.023996216769428983,
+            "f": 0.04042753693550407
+          }
+        }
+      ],
+      "retrieval_trace": {
+        "strategy": "hnsw_rerank",
+        "catalog_size": 599,
+        "query_groups": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e",
+          "f"
+        ],
+        "requested_per_group": 50,
+        "per_group_candidates": {
+          "a": 50,
+          "b": 50,
+          "c": 50,
+          "d": 50,
+          "e": 50,
+          "f": 50
+        },
+        "candidate_union": 231,
+        "reranked_candidates": 231,
+        "candidate_ms": 11.450099991634488,
+        "rerank_ms": 3.6054999800398946,
+        "total_ms": 15.323799918405712,
+        "ef_search": 200
+      },
+      "groups": [
+        {
+          "group": "a",
+          "observations": 264,
+          "observation_ratio": 0.9395017793594306,
+          "valid_dimensions": 16,
+          "usable": true
+        },
+        {
+          "group": "b",
+          "observations": 264,
+          "observation_ratio": 0.9395017793594306,
+          "valid_dimensions": 120,
+          "usable": true
+        },
+        {
+          "group": "c",
+          "observations": 264,
+          "observation_ratio": 0.9395017793594306,
+          "valid_dimensions": 24,
+          "usable": true
+        },
+        {
+          "group": "d",
+          "observations": 264,
+          "observation_ratio": 0.9395017793594306,
+          "valid_dimensions": 71,
+          "usable": true
+        },
+        {
+          "group": "e",
+          "observations": 266,
+          "observation_ratio": 0.9432624113475178,
+          "valid_dimensions": 48,
+          "usable": true
+        },
+        {
+          "group": "f",
+          "observations": 267,
+          "observation_ratio": 0.9501779359430605,
+          "valid_dimensions": 32,
+          "usable": true
+        }
+      ],
+      "runs": [
+        {
+          "http_seconds": 17.270999899948947,
+          "receive_seconds": 0.007356899906881154,
+          "queue_seconds": 1.1100084520876408e-05,
+          "decode_normalize_seconds": 0.9454938999842852,
+          "extract_seconds": 16.27256239997223,
+          "search_seconds": 0.015323799918405712,
+          "server_processing_seconds": 17.24276249995455
+        },
+        {
+          "http_seconds": 23.425338400062174,
+          "receive_seconds": 0.008248599944636226,
+          "queue_seconds": 4.770001396536827e-05,
+          "decode_normalize_seconds": 1.3231794000603259,
+          "extract_seconds": 22.029680300038308,
+          "search_seconds": 0.027052200050093234,
+          "server_processing_seconds": 23.39095539995469
+        },
+        {
+          "http_seconds": 12.151832100003958,
+          "receive_seconds": 0.025414499919861555,
+          "queue_seconds": 1.5700003132224083e-05,
+          "decode_normalize_seconds": 1.3421019999077544,
+          "extract_seconds": 10.729075500043109,
+          "search_seconds": 0.014697900041937828,
+          "server_processing_seconds": 12.112893299898133
+        }
+      ],
+      "median_http_seconds": 17.270999899948947
+    }
+  ]
+}

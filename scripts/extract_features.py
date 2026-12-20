@@ -6,17 +6,20 @@ import argparse
 import json
 from pathlib import Path
 
-from cbvr.features.combined import extract_all_from_path
+from cbvr.features.combined import extract_all_from_path, extract_query_from_path
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("video", type=Path, help="Input MP4 video")
     parser.add_argument("--output", type=Path, help="Optional JSON output path")
+    parser.add_argument("--strict-catalog", action="store_true",
+                        help="Use the strict 25 FPS catalog reader instead of query adaptation")
     arguments = parser.parse_args()
+    extract = extract_all_from_path if arguments.strict_catalog else extract_query_from_path
     record = {
         "path": arguments.video.as_posix(),
-        **extract_all_from_path(arguments.video).to_dict(),
+        **extract(arguments.video).to_dict(),
     }
     payload = json.dumps(record, ensure_ascii=False, indent=2) + "\n"
     if arguments.output is None:
