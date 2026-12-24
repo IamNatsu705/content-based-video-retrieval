@@ -44,7 +44,7 @@ class VisualDemoTests(unittest.TestCase):
             video.parent.mkdir()
             video.write_bytes(b"video")
             path = "data/raw/boxing/person01_boxing_d1.mp4"
-            self.assertEqual(dataset_file(path, {path}, root), video)
+            self.assertTrue(dataset_file(path, {path}, root).samefile(video))
             with self.assertRaises(ValueError):
                 dataset_file(path, set(), root)
             with self.assertRaises(ValueError):

@@ -12,8 +12,7 @@ A–F. Bộ này không thay thế kết quả trích toàn bộ 599 video; nó 
 ## 2. Tạo lại bộ minh chứng
 
 ```powershell
-$env:PYTHONPATH = "src"
-python scripts/generate_intermediate_evidence.py
+.\.venv\Scripts\python.exe scripts/generate_intermediate_evidence.py
 ```
 
 Kết quả nằm tại `outputs/intermediate-results/report-pack-current/`:
@@ -48,9 +47,10 @@ Hai ca được cố định để so sánh được giữa các phiên bản:
 Ảnh của sáu bước dùng chung và JSON đối chiếu CSDL được tạo lại bằng:
 
 ```powershell
-python scripts/smoke_test_runtime.py --base-url http://127.0.0.1:8000 `
-  --output outputs/evaluation/report-evidence-current
+.\.venv\Scripts\python.exe scripts/smoke_test_runtime.py --base-url http://127.0.0.1:8000 --output outputs/evaluation/report-evidence-current
 ```
+
+Lệnh này cần API tại `http://127.0.0.1:8000` và PostgreSQL đang chạy.
 
 Bộ đã kiểm chứng hiện tại nằm tại `outputs/evaluation/report-evidence-current/`. Mỗi ca có
 sáu mốc thời gian, mỗi mốc gồm
@@ -83,6 +83,8 @@ minh chứng đã dùng hoặc đóng gói kèm `manifest.json`; không chỉ ch
 
 Các bước dưới đây chỉ đọc video và ghi sản phẩm vào `outputs/debug/`; không cần
 khởi động API hay PostgreSQL. Chạy từ thư mục gốc dự án bằng Python của `.venv`.
+Mỗi lệnh PowerShell bên dưới nằm trên một dòng để có thể copy và chạy ngay. Đường dẫn
+đầu vào phải là file video đầy đủ đuôi `.mp4`; không thêm dấu `\` ở cuối lệnh.
 
 | Module | Hàm chính | Đầu ra cần quan sát |
 | --- | --- | --- |
@@ -100,13 +102,7 @@ tiếp file định nghĩa như `src/cbvr/features/feature_e.py` không tự tr�
 ### Chạy riêng nhóm E và xem ảnh
 
 ```powershell
-$env:PYTHONPATH = "src"
-.\.venv\Scripts\python.exe scripts/extract_feature_e.py `
-  data/raw/boxing/person01_boxing_d1.mp4 `
-  --output outputs/debug/feature-e/record.jsonl `
-  --log-file outputs/debug/feature-e/extraction.log `
-  --visualization-dir outputs/debug/feature-e/images `
-  --max-visualizations 1
+$env:PYTHONPATH = 'src'; .\.venv\Scripts\python.exe scripts/extract_feature_e.py data/raw/boxing/person01_boxing_d1.mp4 --output outputs/debug/feature-e/record.jsonl --log-file outputs/debug/feature-e/extraction.log --visualization-dir outputs/debug/feature-e/images --max-visualizations 1
 ```
 
 Mở `record.jsonl` để xem 48 giá trị, `named_values` và `quality`; mở PNG dưới
@@ -118,9 +114,7 @@ CLI từng nhóm dùng reader kho **25 FPS**. Với MP4 mới cần thích nghi 
 dùng luồng query tổng hợp:
 
 ```powershell
-.\.venv\Scripts\python.exe scripts/extract_features.py `
-  data/raw/boxing/person01_boxing_d1.mp4 `
-  --output outputs/debug/combined.json
+$env:PYTHONPATH = 'src'; .\.venv\Scripts\python.exe scripts/extract_features.py data/raw/boxing/person01_boxing_d1.mp4 --output outputs/debug/combined.json
 ```
 
 JSON tổng hợp có `groups.a` … `groups.f`, mỗi nhóm gồm `vector`, `valid`,
@@ -131,8 +125,7 @@ JSON tổng hợp có `groups.a` … `groups.f`, mỗi nhóm gồm `vector`, `va
 Để xem chuyển động xuyên suốt clip, xuất video bằng CLI sau (không cần API/DB):
 
 ```powershell
-python scripts/visualize_preprocessing.py data/raw/boxing/person01_boxing_d1.mp4 `
-  --stage all --output-dir outputs/debug/preprocessing-boxing
+.\.venv\Scripts\python.exe scripts/visualize_preprocessing.py data/raw/handwaving/person13_handwaving_d3.mp4 --stage all --output-dir outputs/debug/preprocessing-handwaving
 ```
 
 Thay `--stage all` bằng `gray`, `regions` hoặc `flow` để chạy riêng bước cần xem.
@@ -175,8 +168,7 @@ Flow ở đây là dịch chuyển ảnh thô, đơn vị pixel/frame đã lấy
 ### Chạy cả sáu nhóm trên hai ca
 
 ```powershell
-.\.venv\Scripts\python.exe scripts/generate_intermediate_evidence.py `
-  --output outputs/debug/video-modules/features
+.\.venv\Scripts\python.exe scripts/generate_intermediate_evidence.py --output outputs/debug/video-modules/features
 ```
 
 Lệnh này chạy sáu CLI riêng cho mỗi ca, tạo 12 PNG cùng JSONL/log và manifest.
@@ -237,9 +229,7 @@ Thư mục output được CLI tạo trước khi vào hàm tách người. Sau 
 Để debug E bằng debugger có sẵn của Python, thêm `-m pdb` trước tên script:
 
 ```powershell
-.\.venv\Scripts\python.exe -m pdb scripts/extract_feature_e.py `
-  data/raw/boxing/person01_boxing_d1.mp4 `
-  --output outputs/debug/feature-e-pdb/record.jsonl
+$env:PYTHONPATH = 'src'; .\.venv\Scripts\python.exe -m pdb scripts/extract_feature_e.py data/raw/boxing/person01_boxing_d1.mp4 --output outputs/debug/feature-e-pdb/record.jsonl
 ```
 
 Dùng `n` để sang dòng, `s` để đi vào hàm, `p ten_bien` để xem giá trị, `c` để chạy
