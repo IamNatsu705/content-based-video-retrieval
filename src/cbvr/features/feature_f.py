@@ -1,6 +1,6 @@
 """Trích xuất nhóm F: thay đổi ảnh quanh vùng người (32 chiều)."""
 
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Final
 
@@ -9,6 +9,7 @@ import numpy as np
 
 from cbvr.preprocessing.person_region import PersonRegions, estimate_person_regions
 from cbvr.preprocessing.video_reader import GrayVideo, load_gray_video
+from .result import FeatureResult
 
 
 GRID_ROWS: Final[int] = 4
@@ -29,7 +30,7 @@ FEATURE_F_NAMES: Final[tuple[str, ...]] = tuple(
 
 @dataclass(frozen=True, slots=True)
 class FeatureFQuality:
-    """Độ phủ phép đo; các trường này không thuộc vector F."""
+    """Độ phủ phép đo; các trường này không thuộc vectơ F."""
 
     frame_count: int
     pair_count: int
@@ -48,33 +49,12 @@ class FeatureFQuality:
 
 
 @dataclass(frozen=True, slots=True)
-class FeatureFResult:
-    """Vector F cùng metadata chất lượng tách biệt."""
+class FeatureFResult(FeatureResult):
+    """Vectơ F cùng siêu dữ liệu chất lượng tách biệt."""
 
-    vector: np.ndarray
     quality: FeatureFQuality
-
-    def __post_init__(self) -> None:
-        values = np.asarray(self.vector)
-        if values.shape != (FEATURE_F_DIMENSION,):
-            raise ValueError("feature F vector must have shape (32,)")
-        if not np.all(np.isfinite(values)):
-            raise ValueError("feature F vector must contain finite values")
-
-    def named_values(self) -> dict[str, float]:
-        return {
-            name: float(value)
-            for name, value in zip(FEATURE_F_NAMES, self.vector, strict=True)
-        }
-
-    def to_dict(self) -> dict[str, object]:
-        return {
-            "group": "F",
-            "dimension": FEATURE_F_DIMENSION,
-            "vector": [float(value) for value in self.vector],
-            "named_values": self.named_values(),
-            "quality": asdict(self.quality),
-        }
+    group = "F"
+    names = FEATURE_F_NAMES
 
 
 @dataclass(frozen=True, slots=True)
@@ -108,7 +88,7 @@ def feature_f_geometry(
 
 
 def _pixel_interval(lower: float, upper: float, limit: int) -> tuple[int, int]:
-    """Đổi khoảng liên tục thành chỉ số pixel có tâm nằm trong khoảng đó."""
+    """Đổi khoảng liên tục thành chỉ số điểm ảnh có tâm nằm trong khoảng đó."""
 
     start = int(np.ceil(lower - 0.5))
     stop = int(np.ceil(upper - 0.5))
@@ -119,7 +99,7 @@ def feature_f_cell_intersections(
     box: np.ndarray | tuple[int, int, int, int],
     image_shape: tuple[int, int],
 ) -> tuple[np.ndarray, np.ndarray, tuple[float, float, float, float]]:
-    """Chia 4×4 trước, rồi trả phần giao ảnh của từng ô theo row-major."""
+    """Chia 4×4 trước, rồi trả phần giao ảnh của từng ô theo thứ tự hàng."""
 
     image_height, image_width = image_shape
     if image_height <= 0 or image_width <= 0:
@@ -193,7 +173,7 @@ def summarize_feature_f(
     small_height_pair_count: int,
     frame_count: int,
 ) -> FeatureFResult:
-    """Tổng hợp 16 chuỗi tỷ lệ thành mean/std row-major của vector F."""
+    """Tổng hợp 16 chuỗi tỷ lệ thành trung bình/độ lệch chuẩn theo thứ tự hàng của vectơ F."""
 
     pair_count = max(0, frame_count - 1)
     expected = (pair_count, CELL_COUNT)
@@ -249,7 +229,7 @@ def summarize_feature_f(
 
 
 def extract_feature_f(video: GrayVideo) -> tuple[FeatureFResult, FeatureFDiagnostics]:
-    """Trích xuất F chỉ từ frame và hộp người suy ra từ nội dung video."""
+    """Trích xuất F chỉ từ khung hình và hộp người suy ra từ nội dung video."""
 
     regions = estimate_person_regions(video.frames)
     pair_count = video.pair_count
@@ -304,7 +284,7 @@ def extract_feature_f(video: GrayVideo) -> tuple[FeatureFResult, FeatureFDiagnos
 def extract_feature_f_from_path(
     video_path: str | Path,
 ) -> tuple[FeatureFResult, FeatureFDiagnostics, GrayVideo]:
-    """Đọc file rồi trích F; tên/đường dẫn không tham gia phép đo."""
+    """Đọc tệp rồi trích F; tên/đường dẫn không tham gia phép đo."""
 
     video = load_gray_video(video_path)
     result, diagnostics = extract_feature_f(video)

@@ -1,1 +1,1 @@
-"""Similarity retrieval package."""
+"""Gói truy xuất theo độ tương đồng."""

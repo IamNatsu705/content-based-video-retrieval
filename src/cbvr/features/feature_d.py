@@ -1,6 +1,6 @@
 """Trích xuất nhóm D: tính lặp và diễn biến thời gian (84 chiều)."""
 
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Final
 
@@ -9,6 +9,7 @@ import numpy as np
 from cbvr.features.feature_b import FeatureBDiagnostics, extract_feature_b
 from cbvr.preprocessing.person_region import PersonRegions
 from cbvr.preprocessing.video_reader import GrayVideo, load_gray_video
+from .result import FeatureResult
 
 
 GRID_ROWS: Final[int] = 6
@@ -42,7 +43,7 @@ FEATURE_D_NAMES: Final[tuple[str, ...]] = (
 
 @dataclass(frozen=True, slots=True)
 class FeatureDQuality:
-    """Độ phủ và cờ hợp lệ; các trường này không thuộc vector D."""
+    """Độ phủ và cờ hợp lệ; các trường này không thuộc vectơ D."""
 
     frame_count: int
     pair_count: int
@@ -65,33 +66,12 @@ class FeatureDQuality:
 
 
 @dataclass(frozen=True, slots=True)
-class FeatureDResult:
-    """Vector D cùng metadata chất lượng tách biệt."""
+class FeatureDResult(FeatureResult):
+    """Vectơ D cùng siêu dữ liệu chất lượng tách biệt."""
 
-    vector: np.ndarray
     quality: FeatureDQuality
-
-    def __post_init__(self) -> None:
-        values = np.asarray(self.vector)
-        if values.shape != (FEATURE_D_DIMENSION,):
-            raise ValueError("feature D vector must have shape (84,)")
-        if not np.all(np.isfinite(values)):
-            raise ValueError("feature D vector must contain finite values")
-
-    def named_values(self) -> dict[str, float]:
-        return {
-            name: float(value)
-            for name, value in zip(FEATURE_D_NAMES, self.vector, strict=True)
-        }
-
-    def to_dict(self) -> dict[str, object]:
-        return {
-            "group": "D",
-            "dimension": FEATURE_D_DIMENSION,
-            "vector": [float(value) for value in self.vector],
-            "named_values": self.named_values(),
-            "quality": asdict(self.quality),
-        }
+    group = "D"
+    names = FEATURE_D_NAMES
 
 
 @dataclass(frozen=True, slots=True)
@@ -113,7 +93,7 @@ class FeatureDDiagnostics:
 
 
 def longest_contiguous_valid_segment(valid: np.ndarray) -> tuple[int, int]:
-    """Trả đoạn ``[start, stop)`` True dài nhất; hòa thì chọn đoạn sớm hơn."""
+    """Trả đoạn ``[start, stop)`` có giá trị ``True`` dài nhất; hòa thì chọn đoạn sớm hơn."""
 
     flags = np.asarray(valid, dtype=bool)
     if flags.ndim != 1:
@@ -134,7 +114,7 @@ def longest_contiguous_valid_segment(valid: np.ndarray) -> tuple[int, int]:
 
 
 def linear_detrend(values: np.ndarray) -> np.ndarray:
-    """Loại thành phần tuyến tính bình phương tối thiểu khỏi chuỗi 1D."""
+    """Loại thành phần tuyến tính bình phương tối thiểu khỏi chuỗi một chiều."""
 
     signal = np.asarray(values, dtype=np.float64)
     if signal.ndim != 1:
@@ -151,7 +131,7 @@ def lagged_correlation(
     detrended: np.ndarray,
     lag: int,
 ) -> tuple[float, bool, int]:
-    """Tính tương quan chồng lấp tại một lag theo điều kiện của đặc tả D."""
+    """Tính tương quan chồng lấp tại một độ trễ theo điều kiện của đặc tả D."""
 
     signal = np.asarray(detrended, dtype=np.float64)
     if signal.ndim != 1:
@@ -202,7 +182,7 @@ def summarize_feature_d(
     valid_region_frames: int,
     frame_count: int,
 ) -> tuple[FeatureDResult, dict[str, np.ndarray]]:
-    """Tổng hợp chuỗi hoạt động thành 48 lag + 12 đỉnh + 24 đoạn."""
+    """Tổng hợp chuỗi hoạt động thành 48 độ trễ + 12 đỉnh + 24 đoạn."""
 
     pair_count = max(0, frame_count - 1)
     expected = (pair_count, GRID_ROWS)
@@ -337,7 +317,7 @@ def summarize_feature_d(
 
 
 def extract_feature_d(video: GrayVideo) -> tuple[FeatureDResult, FeatureDDiagnostics]:
-    """Trích xuất vector D từ video ảnh xám đã giải mã."""
+    """Trích xuất vectơ D từ video ảnh xám đã giải mã."""
 
     feature_b_result, feature_b_diagnostics = extract_feature_b(video)
     row_activity, row_valid = row_activity_from_feature_b(feature_b_diagnostics)
@@ -368,7 +348,7 @@ def extract_feature_d(video: GrayVideo) -> tuple[FeatureDResult, FeatureDDiagnos
 def extract_feature_d_from_path(
     video_path: str | Path,
 ) -> tuple[FeatureDResult, FeatureDDiagnostics, GrayVideo]:
-    """Đọc file rồi trích xuất D; tên/đường dẫn không tham gia phép đo."""
+    """Đọc tệp rồi trích xuất D; tên/đường dẫn không tham gia phép đo."""
 
     video = load_gray_video(video_path)
     result, diagnostics = extract_feature_d(video)

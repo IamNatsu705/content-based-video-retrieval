@@ -1,4 +1,4 @@
-"""FastAPI application for catalog search and new-video upload search."""
+"""Ứng dụng FastAPI để tìm kiếm video trong kho và video mới tải lên."""
 
 from __future__ import annotations
 
@@ -64,7 +64,7 @@ app.state.media_lock_guard = threading.Lock()
 
 
 def transcode_webm(source: Path, target: Path) -> None:
-    """Transcode KTH's FMP4 stream to browser-friendly VP8 on first access."""
+    """Chuyển luồng FMP4 của KTH sang VP8 phù hợp với trình duyệt khi truy cập lần đầu."""
 
     target.parent.mkdir(parents=True, exist_ok=True)
     temporary = target.with_name(target.stem + ".building.webm")
@@ -153,7 +153,7 @@ def catalog_path(video_id: str) -> Path:
 
 @lru_cache(maxsize=8)
 def catalog_trace(video_id: str, modified_ns: int) -> dict:
-    # Small cache only for teaching visuals, not used by ranking.
+    # Bộ nhớ đệm nhỏ chỉ phục vụ hình minh họa giảng dạy, không dùng để xếp hạng.
     trace = VisualTrace()
     started = perf_counter()
     extracted = extract_all_from_path(catalog_path(video_id), observer=trace)
@@ -174,7 +174,7 @@ async def search_upload(
     filename: str = Query("query.mp4"),
     k: int = Query(5, ge=1, le=5),
 ) -> dict[str, object]:
-    """Accept a raw MP4 request body without requiring python-multipart."""
+    """Nhận phần thân yêu cầu chứa dữ liệu MP4 thô mà không cần python-multipart."""
 
     request_started = perf_counter()
     if not filename.lower().endswith(".mp4"):
@@ -201,8 +201,8 @@ async def search_upload(
             raise HTTPException(400, "Query video is empty")
         received_at = perf_counter()
         trace = VisualTrace()
-        # Feature extraction is CPU/RAM heavy. Bound it per worker so a burst of
-        # uploads cannot exhaust memory and make health checks unresponsive.
+        # Trích xuất đặc trưng tốn nhiều CPU/RAM. Giới hạn số tác vụ trên mỗi tiến trình
+        # xử lý để tải lên dồn dập không làm cạn bộ nhớ và khiến kiểm tra sức khỏe mất phản hồi.
         async with EXTRACTION_SLOTS:
             extraction_started = perf_counter()
             extracted = await asyncio.to_thread(
@@ -232,8 +232,8 @@ async def search_upload(
             "source": "uploaded_video",
             **result,
         }
-        # Includes explanation/visual assembly; HTTP serialization and transfer
-        # are measured separately by the client, not by this server clock.
+        # Bao gồm tạo phần giải thích và hình minh họa; thời gian tuần tự hóa và truyền HTTP
+        # được phía máy khách đo riêng, không tính bằng đồng hồ phía máy chủ này.
         response["timings"]["server_processing_seconds"] = perf_counter() - request_started
         return response
     except HTTPException:

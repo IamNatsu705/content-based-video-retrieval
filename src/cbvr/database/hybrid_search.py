@@ -1,4 +1,4 @@
-"""PostgreSQL HNSW candidate retrieval for exact A--F reranking."""
+"""Truy xuất ứng viên bằng HNSW trong PostgreSQL để xếp hạng lại chính xác theo A–F."""
 
 from __future__ import annotations
 
@@ -22,10 +22,10 @@ from .postgres_repository import DatabaseUnavailable, database_url
 
 
 class PostgresHnswCandidateProvider:
-    """Run six indexed coarse searches in one database round trip.
+    """Chạy sáu tìm kiếm sơ bộ có chỉ mục trong một lượt trao đổi với cơ sở dữ liệu.
 
-    The provider owns a small connection pool because opening a PostgreSQL
-    connection for every video query would erase much of the ANN speedup.
+    Bộ cung cấp duy trì một nhóm kết nối nhỏ vì mở kết nối PostgreSQL mới
+    cho mỗi truy vấn video sẽ làm mất phần lớn lợi ích tăng tốc của ANN.
     """
 
     def __init__(
@@ -112,7 +112,7 @@ class PostgresHnswCandidateProvider:
             ))
             parameters.append(self.catalog_id)
             if excluded is not None:
-                # Use the stored ID, not user input, in the optional filter.
+                # Dùng ID đã lưu trong bộ lọc tùy chọn, không dùng dữ liệu người dùng nhập.
                 parameters.append(excluded)
             parameters.extend((literal, self.candidate_limit))
 
@@ -136,8 +136,8 @@ class PostgresHnswCandidateProvider:
                 db.execute("SELECT set_config('hnsw.iterative_scan', 'strict_order', true)")
                 db.execute("SELECT set_config('hnsw.max_scan_tuples', %s, true)",
                            (str(max(20000, len(self.video_ids) * 10)),))
-                # The derived table contains only the active catalog. Force the
-                # six expression indexes even while the collection is small.
+                # Bảng dẫn xuất chỉ chứa danh mục đang hoạt động. Buộc dùng sáu
+                # chỉ mục biểu thức ngay cả khi tập dữ liệu còn nhỏ.
                 db.execute("SELECT set_config('enable_seqscan', 'off', true)")
                 rows = db.execute(statement, parameters).fetchall()
         except CandidateRetrievalError:

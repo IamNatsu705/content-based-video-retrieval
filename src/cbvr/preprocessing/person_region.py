@@ -1,6 +1,6 @@
 """Ước lượng mặt nạ người và hộp bao chỉ từ nội dung video.
 
-KTH có camera gần như cố định. Bộ tách vùng kết hợp thay đổi giữa các frame
+KTH có máy quay gần như cố định. Bộ tách vùng kết hợp thay đổi giữa các khung hình
 liền kề (hạt chuyển động) với sai khác mức xám so với nền ước lượng theo từng
 hàng ảnh. Hạt chuyển động ngăn các cấu trúc nền tĩnh bị chọn làm người; thành
 phần mức xám giúp khôi phục phần thân ít chuyển động.
@@ -26,7 +26,7 @@ class PersonRegionConfig:
 
 @dataclass(frozen=True, slots=True)
 class PersonRegions:
-    """Mặt nạ và hộp bao người cho toàn bộ frame.
+    """Mặt nạ và hộp bao người cho toàn bộ khung hình.
 
     ``boxes`` có dạng ``(T, 4)`` theo thứ tự ``x, y, width, height``. Hàng
     không hợp lệ mang giá trị -1 và được phân biệt bằng ``valid``.
@@ -59,7 +59,7 @@ def _threshold_with_floor(image: np.ndarray, floor: int) -> np.ndarray:
 
 
 def _motion_seed(frames: np.ndarray, index: int, floor: int) -> np.ndarray:
-    """Tạo hạt chuyển động từ frame trước và sau gần nhất."""
+    """Tạo hạt chuyển động từ khung hình trước và sau gần nhất."""
 
     current = frames[index]
     differences: list[np.ndarray] = []
@@ -83,7 +83,7 @@ def _motion_seed(frames: np.ndarray, index: int, floor: int) -> np.ndarray:
 
 
 def _appearance_mask(frame: np.ndarray, floor: int) -> np.ndarray:
-    """Tìm pixel khác nền cục bộ ước lượng bằng trung vị từng hàng."""
+    """Tìm điểm ảnh khác nền cục bộ ước lượng bằng trung vị từng hàng."""
 
     row_background = np.median(frame, axis=1, keepdims=True)
     residual = np.abs(frame.astype(np.float32) - row_background).astype(np.uint8)
@@ -158,7 +158,7 @@ def _smooth_valid_boxes(
     valid: np.ndarray,
     radius: int,
 ) -> np.ndarray:
-    """Lọc trung vị theo thời gian nhưng không nội suy frame không hợp lệ."""
+    """Lọc trung vị theo thời gian nhưng không nội suy khung hình không hợp lệ."""
 
     if radius <= 0:
         return boxes
@@ -178,7 +178,7 @@ def estimate_person_regions(
     frames: np.ndarray,
     config: PersonRegionConfig | None = None,
 ) -> PersonRegions:
-    """Ước lượng mặt nạ người và hộp bao cho chuỗi frame ảnh xám."""
+    """Ước lượng mặt nạ người và hộp bao cho chuỗi khung hình ảnh xám."""
 
     if frames.ndim != 3 or frames.dtype != np.uint8:
         raise ValueError("frames must be uint8 with shape (T,H,W)")

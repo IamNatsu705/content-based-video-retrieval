@@ -128,6 +128,30 @@ JSON tổng hợp có `groups.a` … `groups.f`, mỗi nhóm gồm `vector`, `va
 
 ### Gọi riêng các bước tiền xử lý
 
+Để xem chuyển động xuyên suốt clip, xuất video bằng CLI sau (không cần API/DB):
+
+```powershell
+python scripts/visualize_preprocessing.py data/raw/boxing/person01_boxing_d1.mp4 `
+  --stage all --output-dir outputs/debug/preprocessing-boxing
+```
+
+Thay `--stage all` bằng `gray`, `regions` hoặc `flow` để chạy riêng bước cần xem.
+`regions` cần đọc ảnh xám rồi ước lượng vùng người; `flow` chỉ cần ảnh xám và tính
+Farneback, không trích A–F. Với video mới, thêm `--input-mode query` để dùng đúng
+bước thích nghi 25 Hz/kích thước của upload. Mặc định `catalog` yêu cầu 25 FPS.
+
+Đầu ra gồm `gray.mp4`, `mask.mp4`, `regions.mp4`, `flow.mp4` theo bước đã chọn,
+PNG lấy sáu mốc minh họa cho mỗi video, `regions.npz` chứa mask/box/valid khi chạy
+`regions`, và `summary-<stage>.json`. Các file cùng tên được ghi đè khi chạy lại;
+dùng thư mục output riêng cho từng video hoặc phiên bản muốn đối chiếu.
+
+Flow có hai nửa: trái là mũi tên flow thô phóng đại 4 lần, phải là hướng bằng màu
+và độ lớn bằng độ sáng. Thang độ lớn cố định mặc định bão hòa ở 5 pixel/cặp, có thể
+đổi bằng `--flow-display-limit`; đây chỉ là cấu hình hiển thị. Flow chưa trừ chuyển
+động thân/nền như các phép đo trong đặc trưng. Video flow có `T-1` frame cho `T`
+frame nguồn; các video còn lại có `T` frame. MP4 là ảnh minh họa nén; dùng NPZ để
+kiểm tra chính xác mask. Padding về kích thước chẵn chỉ áp dụng khi ghi video.
+
 Trong Python, sau khi đặt `PYTHONPATH=src`, có thể gọi từng hàm mà không chạy tìm kiếm:
 
 ```python
@@ -177,6 +201,38 @@ từ CLI riêng **khớp từng phần tử** với CLI tổng hợp trên video
 quan sát hợp lệ mỗi nhóm, tỷ lệ khoảng 11%, không đạt ngưỡng tìm kiếm.
 
 ### Dừng từng dòng trong debugger
+
+Trong VS Code/Cursor, cấu hình local `.vscode/launch.json` có mục
+`Debug person_region: mask and boxes` để chạy CLI trực quan với `--stage regions`.
+File cấu hình IDE này bị Git bỏ qua. Đặt breakpoint trong
+`src/cbvr/preprocessing/person_region.py` ở dòng
+`points = cv2.findNonZero(person.astype(np.uint8))`, rồi chọn cấu hình và nhấn F5.
+Tại đây `frame`, `seed`, `appearance`, `candidate`, `person` đã được tính cho
+frame hiện tại; `person` còn chưa qua kiểm tra kích thước/hộp bao. Có thể đặt
+điều kiện breakpoint `index == 57` để chỉ dừng ở frame 57 (chỉ số từ 0).
+
+Khi đang dừng đúng dòng đó, chọn stack frame `estimate_person_regions`, rồi
+chạy lần lượt trong **Debug Console** để xem ảnh xám, hạt chuyển động, mask
+ngoại hình và mask người ứng viên từ trái sang phải:
+
+```python
+preview = np.hstack([frame, seed.astype(np.uint8) * 255, appearance.astype(np.uint8) * 255, person.astype(np.uint8) * 255])
+cv2.imshow("gray | seed | appearance | person", cv2.resize(preview, None, fx=3, fy=3, interpolation=cv2.INTER_NEAREST))
+cv2.waitKey(0)
+cv2.destroyAllWindows()
+```
+
+`waitKey(0)` đợi nhấn phím khi cửa sổ ảnh đang được chọn; làm bước này trước khi
+tiếp tục F10/F5. Cách xem cửa sổ yêu cầu OpenCV có GUI (bản Windows hiện tại có
+WIN32UI). Nếu muốn xem ngay bằng tab ảnh trong IDE, thay các lệnh cửa sổ bằng:
+
+```python
+cv2.imwrite("outputs/debug/person-region-debug/current-frame.png", preview)
+```
+
+Thư mục output được CLI tạo trước khi vào hàm tách người. Sau khi F5 chạy hết,
+`mask.mp4`, `regions.mp4`, PNG và `regions.npz` chứa output cuối cùng, với hộp bao
+đã làm mượt theo thời gian. Nhấn F11 để vào hàm con và F10 để đi qua từng dòng.
 
 Để debug E bằng debugger có sẵn của Python, thêm `-m pdb` trước tên script:
 

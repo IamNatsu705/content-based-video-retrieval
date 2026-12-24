@@ -1,8 +1,8 @@
-"""Extract and validate the six immutable CBVR feature groups together.
+"""Trích xuất và kiểm tra đồng thời sáu nhóm đặc trưng CBVR bất biến.
 
-This module is deliberately a thin coordinator.  Every numerical definition
-continues to live in its independently tested A--F module; the coordinator
-only avoids decoding the video six times and exposes a stable runtime record.
+Mô-đun này chỉ đảm nhiệm điều phối tối thiểu. Mọi định nghĩa số học vẫn nằm
+trong từng mô-đun A–F được kiểm thử độc lập; bộ điều phối chỉ giúp tránh giải mã
+video sáu lần và cung cấp một bản ghi ổn định trong quá trình chạy.
 """
 
 from __future__ import annotations
@@ -36,8 +36,13 @@ GROUP_NAMES: Final[dict[str, tuple[str, ...]]] = {
 }
 
 
+def _mean_std_flags(flags):
+    """Mỗi phép đo dùng chung một cờ cho hai chiều trung bình và độ lệch chuẩn."""
+    return [flag for flag in flags for _ in range(2)]
+
+
 def validity_mask(group: str, quality: dict[str, object]) -> np.ndarray:
-    """Map quality flags to the exact vector order without treating zero as missing."""
+    """Ánh xạ cờ chất lượng theo đúng thứ tự vectơ, không coi giá trị 0 là thiếu dữ liệu."""
 
     group = group.lower()
     if group == "a":
@@ -52,11 +57,7 @@ def validity_mask(group: str, quality: dict[str, object]) -> np.ndarray:
             for cell in quality["cell_statistics_valid"]
             for _ in range(8)
         ]
-        values += [
-            flag
-            for cell in quality["cell_statistics_valid"]
-            for flag in (cell, cell)
-        ]
+        values += _mean_std_flags(quality["cell_statistics_valid"])
     elif group == "c":
         values = []
         for row_valid, correlation_valid in zip(
@@ -68,29 +69,13 @@ def validity_mask(group: str, quality: dict[str, object]) -> np.ndarray:
     elif group == "d":
         values = [flag for row in quality["fixed_lag_valid"] for flag in row]
         values += [flag for row in quality["peak_valid"] for flag in (row, row)]
-        values += [
-            flag
-            for segment in quality["segment_statistics_valid"]
-            for flag in segment
-        ]
+        values += [flag for segment in quality["segment_statistics_valid"] for flag in segment]
     elif group == "e":
-        values = [
-            flag
-            for band in quality["projection_statistics_valid"]
-            for flag in (band, band)
-        ]
-        values += [
-            flag
-            for cell in quality["gray_cell_statistics_valid"]
-            for flag in (cell, cell)
-        ]
+        values = _mean_std_flags(quality["projection_statistics_valid"])
+        values += _mean_std_flags(quality["gray_cell_statistics_valid"])
         values += [quality["histogram_statistics_valid"]] * 16
     elif group == "f":
-        values = [
-            flag
-            for cell in quality["cell_statistics_valid"]
-            for flag in (cell, cell)
-        ]
+        values = _mean_std_flags(quality["cell_statistics_valid"])
     else:
         raise ValueError(f"Unknown feature group: {group}")
 
@@ -104,7 +89,7 @@ def validity_mask(group: str, quality: dict[str, object]) -> np.ndarray:
 
 
 def observation_summary(group: str, quality: dict[str, object]) -> tuple[int, float]:
-    """Return the content-derived observation count and ratio used by search gates."""
+    """Trả về số lượng và tỷ lệ quan sát suy ra từ nội dung để xét điều kiện tìm kiếm."""
 
     if group == "e":
         keys = ("normalized_frame_count", "normalized_frame_ratio")
@@ -129,11 +114,12 @@ class FeatureGroup:
             raise ValueError("Feature vectors must contain only finite values")
 
     def to_dict(self) -> dict[str, object]:
+        values = self.vector.astype(float).tolist()
         return {
             "dimension": len(self.names),
-            "vector": self.vector.astype(float).tolist(),
+            "vector": values,
             "valid": self.valid.tolist(),
-            "named_values": dict(zip(self.names, self.vector.astype(float), strict=True)),
+            "named_values": dict(zip(self.names, values, strict=True)),
             "quality": self.quality,
         }
 
@@ -170,7 +156,7 @@ class CombinedFeatures:
 
 
 def extract_all(video: GrayVideo, *, observer=None) -> CombinedFeatures:
-    """Extract A--F from one decoded video, keeping each vector independent."""
+    """Trích xuất A–F từ một video đã giải mã, giữ từng vectơ độc lập."""
 
     started = perf_counter()
     extractors = (
@@ -206,13 +192,13 @@ def extract_all(video: GrayVideo, *, observer=None) -> CombinedFeatures:
 
 
 def extract_all_from_path(video_path: str | Path, *, observer=None) -> CombinedFeatures:
-    """Decode one file and extract all groups; the path is never used numerically."""
+    """Giải mã một tệp và trích xuất mọi nhóm; đường dẫn không tham gia phép tính."""
 
     return extract_all(load_gray_video(video_path), observer=observer)
 
 
 def extract_query_from_path(video_path: str | Path, *, observer=None) -> CombinedFeatures:
-    """Adapt a new query without changing the catalog extractor or A--F formulas."""
+    """Điều chỉnh truy vấn mới mà không đổi bộ trích xuất của kho hay các công thức A–F."""
     started = perf_counter()
     video = load_query_video(video_path)
     decode_seconds = perf_counter() - started

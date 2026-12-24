@@ -118,7 +118,7 @@ function createRating(hit, index, row) {
     button.addEventListener("click", () => {
       if (state.reviews[key]?.rating === value) delete state.reviews[key];
       else state.reviews[key] = {query: row.path, result: hit.path, rating: value, scenario_at_review: state.scenario, rank_at_review: index + 1, reviewed_at: new Date().toISOString()};
-      try { localStorage.setItem(REVIEW_KEY, JSON.stringify(state.reviews)); } catch { /* JSON export remains available. */ }
+      try { localStorage.setItem(REVIEW_KEY, JSON.stringify(state.reviews)); } catch { /* Chức năng xuất JSON vẫn khả dụng. */ }
       for (const peer of host.querySelectorAll("button")) {
         const selected = !!state.reviews[key] && peer.textContent === ({similar: "Tương tự", different: "Khác", unsure: "Chưa chắc"})[state.reviews[key].rating];
         peer.classList.toggle("selected", selected);

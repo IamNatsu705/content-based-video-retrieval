@@ -1,1 +1,1 @@
-"""Video preprocessing package."""
+"""Gói tiền xử lý video."""

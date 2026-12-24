@@ -1,1 +1,1 @@
-"""Feature extraction package."""
+"""Gói trích xuất đặc trưng."""

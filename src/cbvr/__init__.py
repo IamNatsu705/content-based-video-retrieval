@@ -1,1 +1,1 @@
-"""Content-Based Video Retrieval package."""
+"""Gói truy xuất video dựa trên nội dung."""

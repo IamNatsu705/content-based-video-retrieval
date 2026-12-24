@@ -1,7 +1,7 @@
-"""PostgreSQL snapshot persistence. No embedded-database fallback.
+"""Lưu trữ ảnh chụp dữ liệu trong PostgreSQL, không có cơ sở dữ liệu nhúng dự phòng.
 
-Each import creates a new immutable-by-convention catalog; publication updates a
-single pointer in the same transaction. Old catalogs are retained for recovery.
+Mỗi lần nhập tạo một danh mục mới được quy ước là bất biến; việc công bố cập nhật
+một con trỏ duy nhất trong cùng giao dịch. Các danh mục cũ được giữ lại để phục hồi.
 """
 from __future__ import annotations
 
@@ -27,7 +27,7 @@ EXTRACTOR_VERSION = 'af-contract-v1'
 
 
 class DatabaseUnavailable(RuntimeError):
-    """Safe public error: never include a password/DSN or SQL row contents."""
+    """Lỗi an toàn để công khai: không chứa mật khẩu, DSN hay nội dung hàng dữ liệu SQL."""
 
 
 def database_url() -> str:
@@ -67,7 +67,7 @@ def _check_schema(db):
 
 
 def _validate_catalog(catalog):
-    # Revalidate mutable NumPy arrays at the write boundary.
+    # Kiểm tra lại các mảng NumPy có thể thay đổi ngay trước khi ghi.
     catalog.__post_init__()
     for group in GROUPS:
         matrix = catalog.groups[group]
@@ -84,11 +84,11 @@ def _validate_catalog(catalog):
 
 def write_database(dsn: str | None, catalog: Catalog, profile: SearchProfile,
                    *, overwrite: bool = False) -> str:
-    """Publish a complete new snapshot atomically, retaining previous snapshots."""
+    """Công bố nguyên tử một ảnh chụp dữ liệu mới hoàn chỉnh, giữ lại các bản trước."""
     _validate_catalog(catalog)
     catalog_id = uuid4()
     with connection(dsn) as db:
-        # Serialize builders, including initial schema creation, not normal readers.
+        # Tuần tự hóa các tác vụ tạo dữ liệu, kể cả tạo lược đồ ban đầu; không áp dụng cho đọc thông thường.
         db.execute('SELECT pg_advisory_xact_lock(%s)', (IMPORT_LOCK,))
         apply_migrations(db)
         _check_schema(db)
@@ -112,8 +112,8 @@ def write_database(dsn: str | None, catalog: Catalog, profile: SearchProfile,
                     copy.write_row((catalog_id, key, group, GROUP_SIZES[group],
                                     matrix.vectors[i].tolist(), matrix.valid[i].tolist(),
                                     int(matrix.counts[i]), float(matrix.ratios[i]), Jsonb(matrix.quality[i])))
-        # Derived rows are replaceable and intentionally contain only the catalog
-        # about to become active. MVCC keeps old rows visible until this commits.
+        # Các hàng dẫn xuất có thể thay thế và chỉ chứa danh mục sắp được kích hoạt.
+        # MVCC giữ các hàng cũ ở trạng thái có thể đọc cho đến khi giao dịch này được xác nhận.
         db.execute('DELETE FROM cbvr.search_group_vectors')
         engine = SearchEngine(catalog, profile)
         with db.cursor().copy('COPY cbvr.search_group_vectors '
@@ -133,7 +133,7 @@ def write_database(dsn: str | None, catalog: Catalog, profile: SearchProfile,
                     copy.write_row((catalog_id, key, group, literal, valid_fraction))
         db.execute('INSERT INTO cbvr.search_runtime_config(catalog_id,candidate_limit,ef_search) '
                    'VALUES (%s,%s,%s)', (catalog_id, 50, 200))
-        # Only a fully written and validated snapshot becomes visible to new loaders.
+        # Chỉ ảnh chụp dữ liệu đã ghi đầy đủ và kiểm tra hợp lệ mới được các lượt tải mới nhìn thấy.
         db.execute('INSERT INTO cbvr.active_catalog(singleton,catalog_id) VALUES (true,%s) '
                    'ON CONFLICT (singleton) DO UPDATE SET catalog_id=EXCLUDED.catalog_id', (catalog_id,))
     return str(catalog_id)
@@ -165,7 +165,7 @@ def _runtime_settings(db, catalog_id) -> dict[str, object]:
 
 
 def load_database(dsn: str | None = None, *, include_settings: bool = False):
-    """Read one consistent snapshot, with arrays and profile from the same build."""
+    """Đọc một ảnh chụp dữ liệu nhất quán, có mảng và cấu hình từ cùng một lần tạo."""
     with connection(dsn, readonly=True) as db:
         catalog_id, expected_count, profile_id, payload = _active(db)
         videos = db.execute('SELECT video_id,frame_count,pair_count,fps,height,width '
@@ -224,7 +224,7 @@ def database_summary(dsn: str | None = None) -> dict:
 
 
 def search_runtime_settings(dsn: str | None = None) -> dict[str, object]:
-    """Return HNSW candidate parameters for the active catalog."""
+    """Trả về các tham số truy xuất ứng viên HNSW cho danh mục đang hoạt động."""
     with connection(dsn, readonly=True) as db:
         catalog_id, _, _, _ = _active(db)
         return _runtime_settings(db, catalog_id)

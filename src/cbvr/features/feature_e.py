@@ -1,6 +1,6 @@
 """Trích xuất nhóm E: hình dáng và phân bố mức xám vùng người (48 chiều)."""
 
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Final
 
@@ -9,6 +9,7 @@ import numpy as np
 
 from cbvr.preprocessing.person_region import PersonRegions, estimate_person_regions
 from cbvr.preprocessing.video_reader import GrayVideo, load_gray_video
+from .result import FeatureResult
 
 
 NORMALIZED_SIZE: Final[int] = 32
@@ -38,7 +39,7 @@ FEATURE_E_NAMES: Final[tuple[str, ...]] = (
 
 @dataclass(frozen=True, slots=True)
 class FeatureEQuality:
-    """Độ phủ và cờ hợp lệ; các trường này không thuộc vector E."""
+    """Độ phủ và cờ hợp lệ; các trường này không thuộc vectơ E."""
 
     frame_count: int
     valid_region_frames: int
@@ -61,38 +62,17 @@ class FeatureEQuality:
 
 
 @dataclass(frozen=True, slots=True)
-class FeatureEResult:
-    """Vector E cùng metadata chất lượng tách biệt."""
+class FeatureEResult(FeatureResult):
+    """Vectơ E cùng siêu dữ liệu chất lượng tách biệt."""
 
-    vector: np.ndarray
     quality: FeatureEQuality
-
-    def __post_init__(self) -> None:
-        values = np.asarray(self.vector)
-        if values.shape != (FEATURE_E_DIMENSION,):
-            raise ValueError("feature E vector must have shape (48,)")
-        if not np.all(np.isfinite(values)):
-            raise ValueError("feature E vector must contain finite values")
-
-    def named_values(self) -> dict[str, float]:
-        return {
-            name: float(value)
-            for name, value in zip(FEATURE_E_NAMES, self.vector, strict=True)
-        }
-
-    def to_dict(self) -> dict[str, object]:
-        return {
-            "group": "E",
-            "dimension": FEATURE_E_DIMENSION,
-            "vector": [float(value) for value in self.vector],
-            "named_values": self.named_values(),
-            "quality": asdict(self.quality),
-        }
+    group = "E"
+    names = FEATURE_E_NAMES
 
 
 @dataclass(frozen=True, slots=True)
 class FeatureEDiagnostics:
-    """Ảnh chuẩn hóa và phép đo từng frame phục vụ kiểm thử/trực quan hóa."""
+    """Ảnh chuẩn hóa và phép đo từng khung hình phục vụ kiểm thử/trực quan hóa."""
 
     regions: PersonRegions
     normalized_images: np.ndarray
@@ -109,7 +89,7 @@ def normalize_person_frame(
     mask: np.ndarray,
     box: np.ndarray | tuple[int, int, int, int],
 ) -> tuple[np.ndarray, np.ndarray, bool]:
-    """Cắt hộp người rồi đưa ảnh/mask về 32×32 bằng nội suy phù hợp."""
+    """Cắt hộp người rồi đưa ảnh/mặt nạ về 32×32 bằng nội suy phù hợp."""
 
     if frame.ndim != 2 or frame.dtype != np.uint8:
         raise ValueError("frame must be a uint8 grayscale image")
@@ -147,7 +127,7 @@ def measure_normalized_frame(
     normalized_image: np.ndarray,
     normalized_mask: np.ndarray,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Đo 8 phép chiếu, 8 ô mức xám và histogram 16 bin của một frame."""
+    """Đo 8 phép chiếu, 8 ô mức xám và biểu đồ tần suất 16 khoảng của một khung hình."""
 
     expected = (NORMALIZED_SIZE, NORMALIZED_SIZE)
     if normalized_image.shape != expected or normalized_image.dtype != np.uint8:
@@ -193,7 +173,7 @@ def summarize_feature_e(
     valid_region_frames: int,
     normalized_mask_area_ratios: np.ndarray,
 ) -> FeatureEResult:
-    """Tổng hợp phép đo từng frame thành 16 + 16 + 16 chiều của E."""
+    """Tổng hợp phép đo từng khung hình thành 16 + 16 + 16 chiều của E."""
 
     frame_count = int(frame_valid.size)
     if projection_values.shape != (frame_count, PROJECTION_BANDS):
@@ -244,7 +224,7 @@ def summarize_feature_e(
 
 
 def extract_feature_e(video: GrayVideo) -> tuple[FeatureEResult, FeatureEDiagnostics]:
-    """Trích xuất E chỉ từ chuỗi frame ảnh xám đã giải mã của video."""
+    """Trích xuất E chỉ từ chuỗi khung hình ảnh xám đã giải mã của video."""
 
     regions = estimate_person_regions(video.frames)
     frame_count = video.frame_count
@@ -300,7 +280,7 @@ def extract_feature_e(video: GrayVideo) -> tuple[FeatureEResult, FeatureEDiagnos
 def extract_feature_e_from_path(
     video_path: str | Path,
 ) -> tuple[FeatureEResult, FeatureEDiagnostics, GrayVideo]:
-    """Đọc file rồi trích E; tên/đường dẫn không tham gia phép đo."""
+    """Đọc tệp rồi trích E; tên/đường dẫn không tham gia phép đo."""
 
     video = load_gray_video(video_path)
     result, diagnostics = extract_feature_e(video)

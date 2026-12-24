@@ -1,4 +1,4 @@
-"""Leakage-free exact retrieval over six independently stored feature groups."""
+"""Truy xuất chính xác, không rò rỉ dữ liệu, trên sáu nhóm đặc trưng được lưu độc lập."""
 
 from __future__ import annotations
 
@@ -18,8 +18,8 @@ MIN_ACTIVE_FRACTION: Final[float] = 0.5
 MIN_COMMON_FRACTION: Final[float] = 0.5
 MIN_SUPPORT: Final[float] = 0.7
 MOTION_GROUPS: Final[frozenset[str]] = frozenset("abcd")
-# Fixed semantic profile studied in exploratory weighted-similarity experiments.
-# Cross-person folds are not an untouched final test after profile comparison.
+# Cấu hình ngữ nghĩa cố định được nghiên cứu trong các thử nghiệm thăm dò độ tương đồng có trọng số.
+# Sau khi so sánh cấu hình, các tập chia giữa những người khác nhau không còn là kiểm thử cuối chưa từng dùng.
 SEMANTIC_WEIGHTS: Final[dict[str, float]] = {
     "a": 0.16,
     "b": 0.32,
@@ -146,7 +146,7 @@ def _fit_group(matrix: GroupMatrix, rng: np.random.Generator) -> GroupProfile:
 
 
 def fit_search_profile(catalog: Catalog, seed: int = 20261125) -> SearchProfile:
-    """Fit normalization and distance calibration using pixels-derived values only."""
+    """Ước lượng chuẩn hóa và hiệu chỉnh khoảng cách chỉ bằng các giá trị suy ra từ điểm ảnh."""
 
     rng = np.random.default_rng(seed)
     profiles = {group: _fit_group(catalog.groups[group], rng) for group in GROUPS}
@@ -174,7 +174,7 @@ class QueryGroup:
 
 @dataclass(frozen=True, slots=True)
 class CandidateSelection:
-    """Catalog positions returned by a coarse candidate index."""
+    """Các vị trí trong danh mục do chỉ mục ứng viên sơ bộ trả về."""
 
     positions: np.ndarray
     per_group_counts: dict[str, int]
@@ -193,14 +193,14 @@ class CandidateProvider(Protocol):
 
 
 class CandidateRetrievalError(RuntimeError):
-    """Candidate retrieval failed; serving must not switch to an exact scan."""
+    """Truy xuất ứng viên thất bại; dịch vụ không được chuyển sang quét chính xác toàn bộ."""
 
 
 def derived_group_vector(query: QueryGroup, profile: GroupProfile) -> np.ndarray:
-    """Create a fixed ANN vector; exact ranking still uses the original mask.
+    """Tạo vectơ ANN cố định; xếp hạng chính xác vẫn dùng mặt nạ gốc.
 
-    Missing and inactive coordinates are zero only in this rebuildable coarse
-    representation. They are never written back to the authoritative A--F row.
+    Các tọa độ thiếu hoặc không hoạt động chỉ được gán 0 trong biểu diễn sơ bộ
+    có thể tạo lại này. Chúng không bao giờ được ghi ngược vào hàng dữ liệu A–F gốc.
     """
 
     selected = profile.active & query.valid
@@ -220,7 +220,7 @@ def query_from_combined(features: CombinedFeatures) -> dict[str, QueryGroup]:
 
 
 class SearchEngine:
-    """Exact in-memory ranker; IDs are used only for lookup and self-exclusion."""
+    """Bộ xếp hạng chính xác trong bộ nhớ; ID chỉ dùng để tra cứu và loại chính video truy vấn."""
 
     def __init__(self, catalog: Catalog, profile: SearchProfile):
         self.catalog = catalog
@@ -239,7 +239,7 @@ class SearchEngine:
             ) / fitted.scale[fitted.active]
             self._z[group] = z
             self._usable[group] = _basic_usable(source, fitted.active)
-            # Prepare contiguous active columns once, not once per query.
+            # Chuẩn bị các cột đang hoạt động trong vùng nhớ liên tục một lần, không lặp lại cho mỗi truy vấn.
             self._active_z[group] = np.ascontiguousarray(z[:, fitted.active])
             self._active_masks[group] = np.ascontiguousarray(source.valid[:, fitted.active])
 
@@ -258,7 +258,7 @@ class SearchEngine:
         }
 
     def query_group_usable(self, group: str, query: QueryGroup) -> bool:
-        """Use the same quality gate for ranking and its UI explanation."""
+        """Dùng cùng điều kiện chất lượng cho xếp hạng và phần giải thích trên giao diện."""
         active = self.profile.groups[group].active
         return bool(
             query.count >= MIN_OBSERVATIONS
@@ -280,13 +280,13 @@ class SearchEngine:
         catalog_count = len(self.catalog.video_ids)
         exact_scan = candidate_positions is None
         if exact_scan:
-            positions = None
+            positions = slice(None)
             count = catalog_count
         else:
             positions = np.asarray(candidate_positions, dtype=np.int64)
             if positions.ndim != 1 or np.any((positions < 0) | (positions >= catalog_count)):
                 raise ValueError("candidate_positions must be valid catalog positions")
-            # Catalog order supplies deterministic tie handling after ANN union.
+            # Thứ tự danh mục giúp xử lý đồng điểm một cách xác định sau khi hợp các ứng viên ANN.
             positions = np.unique(positions)
             count = int(positions.size)
         group_distances: dict[str, np.ndarray] = {}
@@ -300,16 +300,12 @@ class SearchEngine:
             if not self.query_group_usable(group, q):
                 continue
             query_groups.append(group)
-            stored_masks = (
-                self._active_masks[group]
-                if exact_scan else self._active_masks[group][positions]
-            )
-            stored_z = self._active_z[group] if exact_scan else self._active_z[group][positions]
-            stored_usable = self._usable[group] if exact_scan else self._usable[group][positions]
+            stored_masks = self._active_masks[group][positions]
+            stored_z = self._active_z[group][positions]
+            stored_usable = self._usable[group][positions]
             common = stored_masks & q.valid[active]
             common_count = common.sum(axis=1)
-            usable = stored_usable.copy()
-            usable &= common_count >= np.ceil(MIN_COMMON_FRACTION * active.sum())
+            usable = stored_usable & (common_count >= np.ceil(MIN_COMMON_FRACTION * active.sum()))
             qz = (q.vector[active] - fitted.mean[active]) / fitted.scale[active]
             squared = (((stored_z - qz) ** 2) * common).sum(axis=1)
             distance = np.full(count, np.nan, dtype=np.float64)
@@ -362,7 +358,7 @@ class SearchEngine:
                 motion_compared |= valid
 
         support = support_weight / total_query_weight
-        partial = (
+        eligible = (
             (compared_groups >= 2)
             & motion_compared
             & (support >= MIN_SUPPORT)
@@ -371,17 +367,15 @@ class SearchEngine:
         if exclude_id is not None and canonical_id(exclude_id) in self.index:
             excluded_position = self.index[canonical_id(exclude_id)]
             if exact_scan:
-                partial[excluded_position] = False
+                eligible[excluded_position] = False
             else:
-                partial[positions == excluded_position] = False
-        # Eligibility must not depend on requested K. Every result passes support.
-        eligible = partial
-        mode = "quality_gated_exact"
+                eligible[positions == excluded_position] = False
+        # Điều kiện hợp lệ không được phụ thuộc K yêu cầu. Mọi kết quả đều phải đạt ngưỡng dữ liệu chung.
         score = np.divide(
             weighted_similarity,
             compared_weight,
             out=np.full(count, -np.inf),
-            where=eligible & (compared_weight > 0),
+            where=eligible,
         )
         order = np.argsort(-score, kind="stable")[:k]
         order = order[np.isfinite(score[order])]
@@ -390,6 +384,11 @@ class SearchEngine:
             position = int(local_position if exact_scan else positions[local_position])
             used = [group for group in query_groups
                     if np.isfinite(group_distances[group][local_position])]
+            similarities = {
+                group: float(np.exp2(-group_distances[group][local_position]
+                                     / self.profile.groups[group].distance_scale))
+                for group in used
+            }
             results.append(
                 {
                     "video_id": self.catalog.video_ids[position],
@@ -399,29 +398,20 @@ class SearchEngine:
                     "group_distances": {
                         group: float(group_distances[group][local_position]) for group in used
                     },
-                    "group_similarities": {
-                        group: float(
-                            np.exp2(
-                                -group_distances[group][local_position]
-                                / self.profile.groups[group].distance_scale
-                            )
-                        )
-                        for group in used
-                    },
+                    "group_similarities": similarities,
                     "common_dimension_fraction": {
                         group: float(common_fractions[group][local_position]) for group in used
                     },
                     "weighted_contributions": {
                         group: float(self.profile.weights[group] / compared_weight[local_position]
-                                     * np.exp2(-group_distances[group][local_position]
-                                               / self.profile.groups[group].distance_scale))
+                                     * similarities[group])
                         for group in used
                     },
                 }
             )
         return {
             "reason": "ok" if results else "no_eligible_candidates",
-            "mode": mode,
+            "mode": "quality_gated_exact",
             "query_groups": query_groups,
             "eligible_candidates": int(eligible.sum()),
             "results": results,
@@ -443,7 +433,7 @@ class SearchEngine:
 
 
 class HybridSearchEngine(SearchEngine):
-    """Coarse ANN candidate retrieval followed by the unchanged exact scorer."""
+    """Truy xuất ứng viên ANN sơ bộ rồi chấm điểm bằng bộ chấm chính xác được giữ nguyên."""
 
     def __init__(self, catalog: Catalog, profile: SearchProfile, provider: CandidateProvider):
         super().__init__(catalog, profile)

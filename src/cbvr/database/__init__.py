@@ -1,1 +1,1 @@
-"""Database package."""
+"""Gói cơ sở dữ liệu."""

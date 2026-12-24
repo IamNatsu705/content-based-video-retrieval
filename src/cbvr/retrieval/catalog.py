@@ -1,4 +1,4 @@
-"""Load the six independently exported feature groups into a verified catalog."""
+"""Nạp sáu nhóm đặc trưng được xuất độc lập vào một danh mục đã xác minh."""
 
 from __future__ import annotations
 
@@ -27,7 +27,7 @@ EXPORT_NAMES = {
 
 
 def canonical_id(value: str) -> str:
-    """Normalize separators/case for IDs without exposing them to feature math."""
+    """Chuẩn hóa dấu phân cách và hoa/thường cho ID mà không đưa ID vào phép tính đặc trưng."""
 
     return value.replace("\\", "/").casefold()
 
@@ -71,7 +71,7 @@ def _read_jsonl(path: Path) -> list[dict[str, object]]:
 
 
 def load_catalog(root: str | Path) -> Catalog:
-    """Load A--F exports and reject duplicates, schema drift or path-set mismatch."""
+    """Nạp dữ liệu A–F đã xuất và từ chối bản trùng, lệch lược đồ hoặc khác tập đường dẫn."""
 
     root = Path(root)
     records: dict[str, dict[str, dict[str, object]]] = {}

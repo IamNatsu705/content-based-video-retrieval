@@ -1,18 +1,15 @@
 """Trích xuất nhóm B: vị trí, hướng và cường độ cử động (120 chiều)."""
 
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Final
 
 import numpy as np
 
-from cbvr.preprocessing.motion_flow import (
-    FarnebackConfig,
-    calculate_dense_flow,
-    estimate_body_flow,
-)
+from cbvr.preprocessing.motion_flow import FarnebackConfig, relative_body_flow
 from cbvr.preprocessing.person_region import PersonRegions, estimate_person_regions
 from cbvr.preprocessing.video_reader import GrayVideo, load_gray_video
+from .result import FeatureResult
 
 
 GRID_ROWS: Final[int] = 6
@@ -44,7 +41,7 @@ FEATURE_B_NAMES: Final[tuple[str, ...]] = _feature_names()
 
 @dataclass(frozen=True, slots=True)
 class FeatureBQuality:
-    """Độ phủ phép đo; các trường này không thuộc vector B."""
+    """Độ phủ phép đo; các trường này không thuộc vectơ B."""
 
     frame_count: int
     pair_count: int
@@ -60,33 +57,12 @@ class FeatureBQuality:
 
 
 @dataclass(frozen=True, slots=True)
-class FeatureBResult:
-    """Vector B cùng metadata chất lượng tách biệt."""
+class FeatureBResult(FeatureResult):
+    """Vectơ B cùng siêu dữ liệu chất lượng tách biệt."""
 
-    vector: np.ndarray
     quality: FeatureBQuality
-
-    def __post_init__(self) -> None:
-        vector = np.asarray(self.vector)
-        if vector.shape != (120,):
-            raise ValueError("feature B vector must have shape (120,)")
-        if not np.all(np.isfinite(vector)):
-            raise ValueError("feature B vector must contain finite values")
-
-    def named_values(self) -> dict[str, float]:
-        return {
-            name: float(value)
-            for name, value in zip(FEATURE_B_NAMES, self.vector, strict=True)
-        }
-
-    def to_dict(self) -> dict[str, object]:
-        return {
-            "group": "B",
-            "dimension": 120,
-            "vector": [float(value) for value in self.vector],
-            "named_values": self.named_values(),
-            "quality": asdict(self.quality),
-        }
+    group = "B"
+    names = FEATURE_B_NAMES
 
 
 @dataclass(frozen=True, slots=True)
@@ -103,7 +79,7 @@ class FeatureBDiagnostics:
 def soft_direction_histogram(
     vectors: np.ndarray,
 ) -> np.ndarray:
-    """Histogram 8 hướng với trọng số độ lớn và nội suy hai tâm kề."""
+    """Biểu đồ tần suất 8 hướng với trọng số độ lớn và nội suy hai tâm kề."""
 
     values = np.asarray(vectors, dtype=np.float64)
     if values.ndim != 2 or values.shape[1] != 2:
@@ -134,7 +110,7 @@ def _accumulate_pair(
     vectors: np.ndarray,
     cells: np.ndarray,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Cộng một cặp frame vào 12 histogram và thống kê ô đã vector hóa."""
+    """Cộng một cặp khung hình vào 12 biểu đồ tần suất và thống kê ô đã vectơ hóa."""
 
     magnitudes = np.linalg.norm(vectors, axis=1)
     angles = np.mod(np.arctan2(vectors[:, 1], vectors[:, 0]), 2 * np.pi)
@@ -181,7 +157,7 @@ def summarize_feature_b(
     valid_region_frames: int,
     frame_count: int,
 ) -> FeatureBResult:
-    """Tổng hợp histogram và chuỗi cường độ thành vector B 120 chiều."""
+    """Tổng hợp biểu đồ tần suất và chuỗi cường độ thành vectơ B 120 chiều."""
 
     pair_count = max(0, frame_count - 1)
     if histogram_sums.shape != (CELL_COUNT, DIRECTION_BINS):
@@ -235,7 +211,7 @@ def _cell_indices(
     mask: np.ndarray,
     box: np.ndarray,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Trả về tọa độ pixel tiền cảnh và chỉ số ô 6×2 tương ứng."""
+    """Trả về tọa độ điểm ảnh tiền cảnh và chỉ số ô 6×2 tương ứng."""
 
     x, y, width, height = (int(value) for value in box)
     top = max(0, y)
@@ -268,11 +244,10 @@ def extract_feature_b(
     *,
     flow_config: FarnebackConfig | None = None,
 ) -> tuple[FeatureBResult, FeatureBDiagnostics]:
-    """Trích xuất vector B từ video ảnh xám đã giải mã."""
+    """Trích xuất vectơ B từ video ảnh xám đã giải mã."""
 
     settings = flow_config or FarnebackConfig()
-    frames = video.frames
-    regions = estimate_person_regions(frames)
+    regions = estimate_person_regions(video.frames)
     pair_count = video.pair_count
     histogram_sums = np.zeros((CELL_COUNT, DIRECTION_BINS), dtype=np.float64)
     cell_magnitudes = np.zeros((pair_count, CELL_COUNT), dtype=np.float32)
@@ -283,20 +258,12 @@ def extract_feature_b(
     for index, previous, current in video.frame_pairs():
         if not regions.valid[index]:
             continue
-        flow = calculate_dense_flow(previous, current, settings)
         box = regions.boxes[index]
-        body_flow = estimate_body_flow(
-            flow,
-            regions.masks[index],
-            box,
-            settings,
-        )
-        if body_flow is None:
+        mask = regions.masks[index]
+        relative_flow = relative_body_flow(previous, current, mask, box, settings)
+        if relative_flow is None:
             continue
-
-        normalized_height = float(max(int(box[3]), 12))
-        relative_flow = (flow - body_flow) / normalized_height
-        image_y, image_x, cells = _cell_indices(regions.masks[index], box)
+        image_y, image_x, cells = _cell_indices(mask, box)
         if cells.size == 0:
             continue
         vectors = relative_flow[image_y, image_x]
@@ -337,7 +304,7 @@ def extract_feature_b(
 def extract_feature_b_from_path(
     video_path: str | Path,
 ) -> tuple[FeatureBResult, FeatureBDiagnostics, GrayVideo]:
-    """Đọc file rồi trích xuất B; tên/đường dẫn không tham gia phép đo."""
+    """Đọc tệp rồi trích xuất B; tên/đường dẫn không tham gia phép đo."""
 
     video = load_gray_video(video_path)
     result, diagnostics = extract_feature_b(video)

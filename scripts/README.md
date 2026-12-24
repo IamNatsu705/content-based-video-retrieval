@@ -15,6 +15,7 @@ Chạy từ repo root với `PYTHONPATH=src`. Các CLI có tham số hỗ trợ 
 | --- | --- |
 | `extract_feature_a.py` … `extract_feature_f.py` | File/thư mục MP4 → JSONL từng nhóm, log, ảnh tùy chọn |
 | `extract_features.py` | Một MP4 → sáu vector và quality trong JSON; dùng pipeline tích hợp |
+| `visualize_preprocessing.py` | Một video → MP4/PNG riêng cho ảnh xám, mask/hộp người và optical flow; không cần DB |
 | `build_index.py` | Sáu JSONL → snapshot PostgreSQL + dữ liệu ANN; `--force` công bố phiên bản mới |
 | `run_search.py` | Catalog ID hoặc MP4 mới → Top-5 HNSW và xếp hạng lại A–F |
 | `migrate_database.py` | Nâng schema PostgreSQL hiện có, không dựng lại catalog |

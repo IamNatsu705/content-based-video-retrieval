@@ -1,4 +1,4 @@
-"""Các phép optical-flow dùng chung cho các nhóm đặc trưng chuyển động."""
+"""Các phép tính luồng quang học dùng chung cho các nhóm đặc trưng chuyển động."""
 
 from dataclasses import dataclass
 
@@ -8,7 +8,7 @@ import numpy as np
 
 @dataclass(frozen=True, slots=True)
 class FarnebackConfig:
-    """Tham số optical flow cố định, không phụ thuộc nhãn video."""
+    """Tham số luồng quang học cố định, không phụ thuộc nhãn video."""
 
     pyr_scale: float = 0.5
     levels: int = 3
@@ -26,7 +26,7 @@ def calculate_dense_flow(
     current: np.ndarray,
     config: FarnebackConfig,
 ) -> np.ndarray:
-    """Tính flow dày từ frame trước sang frame hiện tại."""
+    """Tính luồng quang học dày đặc từ khung hình trước sang khung hình hiện tại."""
 
     if previous.shape != current.shape or previous.ndim != 2:
         raise ValueError("flow frames must be grayscale arrays with equal shape")
@@ -45,7 +45,7 @@ def calculate_dense_flow(
 
 
 def middle_body_mask(mask: np.ndarray, box: np.ndarray) -> np.ndarray:
-    """Lấy pixel người nằm trong dải 25–65% chiều cao hộp."""
+    """Lấy điểm ảnh người nằm trong dải 25–65% chiều cao hộp."""
 
     x, y, width, height = (int(value) for value in box)
     middle_top = max(0, int(round(y + 0.25 * height)))
@@ -63,7 +63,7 @@ def estimate_body_flow(
     box: np.ndarray,
     config: FarnebackConfig,
 ) -> np.ndarray | None:
-    """Trung vị flow vùng giữa người, hoặc ``None`` khi không đủ pixel."""
+    """Trung vị luồng chuyển động vùng giữa người, hoặc ``None`` khi không đủ điểm ảnh."""
 
     body_mask = middle_body_mask(mask, box)
     if np.count_nonzero(body_mask) < config.min_body_pixels:
@@ -72,12 +72,27 @@ def estimate_body_flow(
     return value if np.all(np.isfinite(value)) else None
 
 
+def relative_body_flow(
+    previous: np.ndarray,
+    current: np.ndarray,
+    mask: np.ndarray,
+    box: np.ndarray,
+    config: FarnebackConfig,
+) -> np.ndarray | None:
+    """Luồng chuyển động so với thân người, tính theo đơn vị chiều cao của hộp."""
+    flow = calculate_dense_flow(previous, current, config)
+    body = estimate_body_flow(flow, mask, box, config)
+    if body is None:
+        return None
+    return (flow - body) / max(int(box[3]), 12)
+
+
 def estimate_background_flow(
     flow: np.ndarray,
     person_mask: np.ndarray,
     config: FarnebackConfig,
 ) -> np.ndarray | None:
-    """Trung vị flow nền sau khi loại lân cận biên người."""
+    """Trung vị luồng chuyển động nền sau khi loại lân cận biên người."""
 
     size = config.background_dilation_size
     kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (size, size))

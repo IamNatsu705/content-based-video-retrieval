@@ -1,19 +1,16 @@
 """Trích xuất nhóm C: phối hợp chuyển động hai phía (24 chiều)."""
 
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Final
 
 import cv2
 import numpy as np
 
-from cbvr.preprocessing.motion_flow import (
-    FarnebackConfig,
-    calculate_dense_flow,
-    estimate_body_flow,
-)
+from cbvr.preprocessing.motion_flow import FarnebackConfig, relative_body_flow
 from cbvr.preprocessing.person_region import PersonRegions, estimate_person_regions
 from cbvr.preprocessing.video_reader import GrayVideo, load_gray_video
+from .result import FeatureResult
 
 
 GRID_ROWS: Final[int] = 6
@@ -38,7 +35,7 @@ FEATURE_C_NAMES: Final[tuple[str, ...]] = tuple(
 
 @dataclass(frozen=True, slots=True)
 class FeatureCQuality:
-    """Độ phủ và tính xác định; các trường này không thuộc vector C."""
+    """Độ phủ và tính xác định; các trường này không thuộc vectơ C."""
 
     frame_count: int
     pair_count: int
@@ -56,33 +53,12 @@ class FeatureCQuality:
 
 
 @dataclass(frozen=True, slots=True)
-class FeatureCResult:
-    """Vector C cùng metadata chất lượng tách biệt."""
+class FeatureCResult(FeatureResult):
+    """Vectơ C cùng siêu dữ liệu chất lượng tách biệt."""
 
-    vector: np.ndarray
     quality: FeatureCQuality
-
-    def __post_init__(self) -> None:
-        values = np.asarray(self.vector)
-        if values.shape != (FEATURE_C_DIMENSION,):
-            raise ValueError("feature C vector must have shape (24,)")
-        if not np.all(np.isfinite(values)):
-            raise ValueError("feature C vector must contain finite values")
-
-    def named_values(self) -> dict[str, float]:
-        return {
-            name: float(value)
-            for name, value in zip(FEATURE_C_NAMES, self.vector, strict=True)
-        }
-
-    def to_dict(self) -> dict[str, object]:
-        return {
-            "group": "C",
-            "dimension": FEATURE_C_DIMENSION,
-            "vector": [float(value) for value in self.vector],
-            "named_values": self.named_values(),
-            "quality": asdict(self.quality),
-        }
+    group = "C"
+    names = FEATURE_C_NAMES
 
 
 @dataclass(frozen=True, slots=True)
@@ -101,7 +77,7 @@ class FeatureCDiagnostics:
 
 
 def support_mask_within_box(mask: np.ndarray, box: np.ndarray) -> np.ndarray:
-    """Nở mặt nạ tối đa ba pixel mỗi phía nhưng không vượt khỏi hộp."""
+    """Nở mặt nạ tối đa ba điểm ảnh mỗi phía nhưng không vượt khỏi hộp."""
 
     if mask.ndim != 2 or mask.dtype != np.bool_:
         raise ValueError("mask must be a 2D boolean array")
@@ -134,7 +110,7 @@ def bilateral_row_measurements(
     np.ndarray,
     np.ndarray,
 ]:
-    """Tính L, R, I, O và chẩn đoán cho sáu hàng của một cặp frame."""
+    """Tính L, R, I, O và chẩn đoán cho sáu hàng của một cặp khung hình."""
 
     if relative_flow.ndim != 3 or relative_flow.shape[2] != 2:
         raise ValueError("relative_flow must have shape (H,W,2)")
@@ -153,16 +129,17 @@ def bilateral_row_measurements(
     row_valid = np.zeros(GRID_ROWS, dtype=bool)
     support_area_ratio = np.zeros(GRID_ROWS, dtype=np.float64)
     half_mean_vectors = np.zeros((GRID_ROWS, GRID_COLUMNS, 2), dtype=np.float32)
+    measurements = (
+        left_activity,
+        right_activity,
+        inward,
+        outward,
+        row_valid,
+        support_area_ratio,
+        half_mean_vectors,
+    )
     if top >= bottom or left >= right:
-        return (
-            left_activity,
-            right_activity,
-            inward,
-            outward,
-            row_valid,
-            support_area_ratio,
-            half_mean_vectors,
-        )
+        return measurements
 
     image_y, image_x = np.mgrid[top:bottom, left:right]
     rows = np.minimum(
@@ -176,15 +153,7 @@ def bilateral_row_measurements(
     slots = rows * GRID_COLUMNS + columns
     half_areas = np.bincount(slots.reshape(-1), minlength=GRID_ROWS * GRID_COLUMNS)
     if np.any(half_areas == 0):
-        return (
-            left_activity,
-            right_activity,
-            inward,
-            outward,
-            row_valid,
-            support_area_ratio,
-            half_mean_vectors,
-        )
+        return measurements
 
     local_support = support_mask[top:bottom, left:right]
     support_y, support_x = np.nonzero(local_support)
@@ -196,28 +165,14 @@ def bilateral_row_measurements(
 
     magnitudes = np.linalg.norm(vectors, axis=1)
     x_flow = vectors[:, 0]
-    magnitude_sums = np.bincount(
-        support_slots,
-        weights=magnitudes,
-        minlength=GRID_ROWS * GRID_COLUMNS,
-    )
-    positive_x_sums = np.bincount(
-        support_slots,
-        weights=np.maximum(x_flow, 0.0),
-        minlength=GRID_ROWS * GRID_COLUMNS,
-    )
-    negative_x_sums = np.bincount(
-        support_slots,
-        weights=np.maximum(-x_flow, 0.0),
-        minlength=GRID_ROWS * GRID_COLUMNS,
-    )
-    support_counts = np.bincount(
-        support_slots,
-        minlength=GRID_ROWS * GRID_COLUMNS,
-    )
-    normalized_magnitude = magnitude_sums / half_areas
-    normalized_positive_x = positive_x_sums / half_areas
-    normalized_negative_x = negative_x_sums / half_areas
+
+    def sum_by_cell(weights=None):
+        return np.bincount(support_slots, weights=weights, minlength=GRID_ROWS * GRID_COLUMNS)
+
+    support_counts = sum_by_cell()
+    normalized_magnitude = sum_by_cell(magnitudes) / half_areas
+    normalized_positive_x = sum_by_cell(np.maximum(x_flow, 0.0)) / half_areas
+    normalized_negative_x = sum_by_cell(np.maximum(-x_flow, 0.0)) / half_areas
 
     left_activity[:] = normalized_magnitude[0::2]
     right_activity[:] = normalized_magnitude[1::2]
@@ -240,31 +195,13 @@ def bilateral_row_measurements(
         support_counts[0::2] + support_counts[1::2]
     ) / row_areas
 
-    if vectors.size:
-        x_sums = np.bincount(
-            support_slots,
-            weights=vectors[:, 0],
-            minlength=GRID_ROWS * GRID_COLUMNS,
-        )
-        y_sums = np.bincount(
-            support_slots,
-            weights=vectors[:, 1],
-            minlength=GRID_ROWS * GRID_COLUMNS,
-        )
-        observed = support_counts > 0
-        flat_means = half_mean_vectors.reshape(-1, 2)
-        flat_means[observed, 0] = x_sums[observed] / support_counts[observed]
-        flat_means[observed, 1] = y_sums[observed] / support_counts[observed]
+    observed = support_counts > 0
+    flat_means = half_mean_vectors.reshape(-1, 2)
+    for axis in range(2):
+        sums = sum_by_cell(vectors[:, axis])
+        flat_means[observed, axis] = sums[observed] / support_counts[observed]
 
-    return (
-        left_activity,
-        right_activity,
-        inward,
-        outward,
-        row_valid,
-        support_area_ratio,
-        half_mean_vectors,
-    )
+    return measurements
 
 
 def summarize_feature_c(
@@ -279,7 +216,7 @@ def summarize_feature_c(
     valid_region_frames: int,
     frame_count: int,
 ) -> FeatureCResult:
-    """Tổng hợp chuỗi sáu hàng thành vector C 24 chiều."""
+    """Tổng hợp chuỗi sáu hàng thành vectơ C 24 chiều."""
 
     pair_count = max(0, frame_count - 1)
     expected = (pair_count, GRID_ROWS)
@@ -375,11 +312,10 @@ def extract_feature_c(
     *,
     flow_config: FarnebackConfig | None = None,
 ) -> tuple[FeatureCResult, FeatureCDiagnostics]:
-    """Trích xuất vector C từ video ảnh xám đã giải mã."""
+    """Trích xuất vectơ C từ video ảnh xám đã giải mã."""
 
     settings = flow_config or FarnebackConfig()
-    frames = video.frames
-    regions = estimate_person_regions(frames)
+    regions = estimate_person_regions(video.frames)
     pair_count = video.pair_count
     support_masks = np.zeros_like(regions.masks, dtype=bool)
     left_activity = np.zeros((pair_count, GRID_ROWS), dtype=np.float32)
@@ -397,20 +333,12 @@ def extract_feature_c(
     for index, previous, current in video.frame_pairs():
         if not regions.valid[index]:
             continue
-        flow = calculate_dense_flow(previous, current, settings)
         box = regions.boxes[index]
-        body_flow = estimate_body_flow(
-            flow,
-            regions.masks[index],
-            box,
-            settings,
-        )
-        if body_flow is None:
+        mask = regions.masks[index]
+        relative_flow = relative_body_flow(previous, current, mask, box, settings)
+        if relative_flow is None:
             continue
-
-        normalized_height = float(max(int(box[3]), 12))
-        relative_flow = (flow - body_flow) / normalized_height
-        support = support_mask_within_box(regions.masks[index], box)
+        support = support_mask_within_box(mask, box)
         support_masks[index] = support
         (
             left,
@@ -461,7 +389,7 @@ def extract_feature_c(
 def extract_feature_c_from_path(
     video_path: str | Path,
 ) -> tuple[FeatureCResult, FeatureCDiagnostics, GrayVideo]:
-    """Đọc file rồi trích xuất C; tên/đường dẫn không tham gia phép đo."""
+    """Đọc tệp rồi trích xuất C; tên/đường dẫn không tham gia phép đo."""
 
     video = load_gray_video(video_path)
     result, diagnostics = extract_feature_c(video)

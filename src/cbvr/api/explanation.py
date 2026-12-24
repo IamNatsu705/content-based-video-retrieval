@@ -1,4 +1,4 @@
-"""Small visual observations from the actual extraction, never from labels."""
+"""Các quan sát trực quan gọn nhẹ từ lần trích xuất thực tế, không lấy từ nhãn."""
 
 from base64 import b64encode
 
@@ -24,7 +24,7 @@ def png(image):
 
 
 def compare_features(extracted, stored):
-    """Separate exact equality from numerical closeness; never change ranking."""
+    """Phân biệt bằng tuyệt đối và gần bằng về số học; không thay đổi thứ hạng."""
     comparison = {}
     for group in stored:
         new, old = extracted[group], stored[group]
@@ -42,7 +42,7 @@ def compare_features(extracted, stored):
 
 
 class VisualTrace:
-    """Retain only six representative frames; full arrays stay in the extractor."""
+    """Chỉ giữ sáu khung hình đại diện; các mảng đầy đủ vẫn ở bộ trích xuất."""
 
     def __init__(self):
         self.samples = []
@@ -68,8 +68,8 @@ class VisualTrace:
                             cv2.rectangle(motion, (x0, y0), (x1, y1), (100, 170, 180), 1)
                             if diagnostics.cell_valid[index, cell]:
                                 center = ((x0 + x1) // 2, (y0 + y1) // 2)
-                                # Relative flow is height-normalized. Undo normalization
-                                # and magnify 4x solely for displaying the arrow.
+                                # Luồng chuyển động tương đối đã được chuẩn hóa theo chiều cao.
+                                # Hoàn nguyên chuẩn hóa và phóng đại 4 lần chỉ để hiển thị mũi tên.
                                 delta = diagnostics.cell_mean_vectors[index, cell] * max(height, 12) * 4
                                 end = tuple(np.rint(np.array(center) + delta).astype(int))
                                 cv2.arrowedLine(motion, center, end, (0, 230, 255), 1, tipLength=.3)
@@ -87,7 +87,7 @@ class VisualTrace:
                 "longest_start": diagnostics.longest_segment_start.tolist(),
                 "longest_stop": diagnostics.longest_segment_stop.tolist(),
             }
-            # JSON has no NaN; gaps remain visibly missing in the chart.
+            # JSON không hỗ trợ NaN; biểu đồ vẫn hiển thị khoảng trống tại nơi thiếu dữ liệu.
             self.temporal["activity"] = [[v if np.isfinite(v) else None for v in row]
                                          for row in self.temporal["activity"]]
         elif group == "e":

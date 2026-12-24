@@ -1,4 +1,4 @@
-"""Local, read-only browser for the precomputed weighted-similarity evaluation."""
+"""Giao diện duyệt cục bộ, chỉ đọc kết quả đánh giá độ tương đồng có trọng số đã tính sẵn."""
 
 from __future__ import annotations
 
@@ -29,7 +29,7 @@ SCENARIOS = (
 
 
 def load_results(report_dir: Path = REPORT_DIR) -> tuple[dict[str, dict], dict[int, dict]]:
-    """Index all four already-evaluated scenarios without recomputing features."""
+    """Lập chỉ mục cả bốn kịch bản đã đánh giá mà không tính lại đặc trưng."""
     log_path = report_dir / "query_results.jsonl"
     profile_path = report_dir / "fold_profiles.json"
     if not log_path.is_file() or not profile_path.is_file():
@@ -55,7 +55,7 @@ def load_results(report_dir: Path = REPORT_DIR) -> tuple[dict[str, dict], dict[i
 
 
 def dataset_file(path: str, allowed_paths: set[str], dataset_dir: Path = DATASET_DIR) -> Path:
-    """Resolve only video paths actually present in the evaluation log."""
+    """Chỉ phân giải các đường dẫn video thực sự có trong nhật ký đánh giá."""
     if path not in allowed_paths or not path.startswith("data/raw/"):
         raise ValueError("Video không nằm trong kết quả đánh giá")
     root = dataset_dir.resolve()
@@ -66,7 +66,7 @@ def dataset_file(path: str, allowed_paths: set[str], dataset_dir: Path = DATASET
 
 
 def transcode_webm(source: Path, target: Path) -> None:
-    """Convert the dataset's FMP4 codec to browser-friendly VP8 only on demand."""
+    """Chỉ chuyển video FMP4 của bộ dữ liệu sang VP8 phù hợp với trình duyệt khi có yêu cầu."""
     target.parent.mkdir(parents=True, exist_ok=True)
     temporary = target.with_name(target.stem + ".building.webm")
     capture = cv2.VideoCapture(str(source))
@@ -102,7 +102,7 @@ def transcode_webm(source: Path, target: Path) -> None:
 
 
 def is_authorized(header: str | None, password: str) -> bool:
-    """Check one HTTP Basic credential without logging or exposing the password."""
+    """Kiểm tra một bộ thông tin xác thực HTTP Basic mà không ghi nhật ký hay lộ mật khẩu."""
     if not header or not header.startswith("Basic "):
         return False
     try:
@@ -184,5 +184,5 @@ def create_app(
     return app
 
 
-# Construct explicitly via scripts/run_visual_demo.py or uvicorn --factory.
-# Importing helpers must not load private evaluation artifacts as a side effect.
+# Khởi tạo tường minh qua scripts/run_visual_demo.py hoặc uvicorn --factory.
+# Nhập các hàm hỗ trợ không được kéo theo việc tải các tệp kết quả đánh giá riêng tư.
